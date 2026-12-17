@@ -13,15 +13,38 @@ WeMakeDevs × AWS Winter Hacks. Read [AGENTS.md](AGENTS.md) (rules + DynamoDB co
 
 Stay inside your folder. Shared contracts (AGENTS.md §3, API_CONTRACT.md) change only with team agreement.
 
-## Run the UI right now (no AWS needed)
+## Getting started
+
+The repo is private: ask the owner to add you as a collaborator on GitHub first.
+
+### 1. Clone
 
 ```bash
-cd frontend
+git clone git@github.com:HiteshBajajft9/we-make-dev.git
+```
+
+(No SSH key on GitHub? Use `git clone https://github.com/HiteshBajajft9/we-make-dev.git` and sign in when asked.)
+
+### 2. Run the UI right now (no AWS needed)
+
+```bash
+cd we-make-dev/frontend
 npm install
 npm run dev
 ```
 
-`VITE_USE_MOCK_API` defaults to `true`, so the UI runs on mock data in `frontend/src/mocks/`.
+Open http://localhost:5173. `VITE_USE_MOCK_API` defaults to `true`, so the UI runs on mock data in `frontend/src/mocks/` (a purple **Mock API** badge shows in the header).
+
+### 3. Daily workflow (avoid merge conflicts)
+
+```bash
+git pull --rebase origin main      # start of every session
+# ...work only inside your own folder...
+git add <your-folder>
+git commit -m "frontend: describe the change"
+git pull --rebase origin main
+git push origin main
+```
 
 ## Run frontend against the local backend
 
