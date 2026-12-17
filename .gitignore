@@ -1,0 +1,55 @@
+# ---- Secrets & environment ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- AWS credentials / local AWS state ----
+.aws/
+credentials
+aws-exports.js
+amplify/#current-cloud-backend
+amplify/.config/local-*
+amplify/backend/amplify-meta.json
+amplify/team-provider-info.json
+.aws-sam/
+samconfig.toml
+cdk.out/
+
+# ---- Node ----
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ---- Data pipeline outputs (raw Kaggle CSVs and generated files stay local) ----
+data-pipeline/data/raw/*
+!data-pipeline/data/raw/.gitkeep
+data-pipeline/data/processed/*
+!data-pipeline/data/processed/.gitkeep
+data-pipeline/data/cache/
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp

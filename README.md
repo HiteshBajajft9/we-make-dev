@@ -1,0 +1,48 @@
+# Winter Livability & Flat Finder
+
+WeMakeDevs × AWS Winter Hacks. Read [AGENTS.md](AGENTS.md) (rules + DynamoDB contract),
+[TEAM_GUIDE.md](TEAM_GUIDE.md) (pitch + split) and [API_CONTRACT.md](API_CONTRACT.md) (HTTP API) first.
+
+## Layout & ownership
+
+| Folder | Owner | What lives here |
+|---|---|---|
+| [`data-pipeline/`](data-pipeline/README.md) | Person A | Clean Kaggle CSV → enrich (Overpass hospitals, Open-Meteo winter) → seed DynamoDB `WinterListings` |
+| [`backend/`](backend/README.md) | Person B | Lambda + API Gateway (SAM): constraint parser (Bedrock), strict filter + scoring, trade-off summaries |
+| [`frontend/`](frontend/README.md) | Person C | React + Vite + Tailwind + Leaflet, deployed on Amplify |
+
+Stay inside your folder. Shared contracts (AGENTS.md §3, API_CONTRACT.md) change only with team agreement.
+
+## Run the UI right now (no AWS needed)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+`VITE_USE_MOCK_API` defaults to `true`, so the UI runs on mock data in `frontend/src/mocks/`.
+
+## Run frontend against the local backend
+
+```bash
+cd backend && python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
+python src/local_server.py            # http://localhost:8787, uses fixtures + rule-based parser
+```
+
+Then in `frontend/.env.local`:
+
+```
+VITE_USE_MOCK_API=false
+VITE_API_BASE_URL=http://localhost:8787
+```
+
+## Mock data
+
+The same 14 contract-shaped listings (8 Delhi-NCR, 6 Bangalore) live in three places so nobody blocks anyone:
+
+* `data-pipeline/sample/listings.sample.json` — can be seeded into DynamoDB for an early end-to-end test
+* `backend/src/fixtures/listings.json` — used when `LISTINGS_SOURCE=local`
+* `frontend/src/mocks/listings.json` — used when `VITE_USE_MOCK_API=true`
+
+Values are realistic but **made up**. Real data comes from the pipeline.

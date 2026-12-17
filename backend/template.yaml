@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Winter Flat Finder API (Lambda + HTTP API). Table WinterListings is created by /data-pipeline.
+
+Parameters:
+  TableName:
+    Type: String
+    Default: WinterListings
+  BedrockModelId:
+    Type: String
+    Default: anthropic.claude-opus-5-5
+  BedrockRegion:
+    Type: String
+    Default: us-east-1
+  AllowedOrigin:
+    Type: String
+    Default: "*"   # tighten to the Amplify URL before the demo
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Timeout: 29
+    MemorySize: 512
+
+Resources:
+  SearchFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handler.lambda_handler
+      Environment:
+        Variables:
+          LISTINGS_SOURCE: dynamodb
+          LLM_PROVIDER: bedrock
+          TABLE_NAME: !Ref TableName
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !Ref BedrockRegion
+          ALLOWED_ORIGIN: !Ref AllowedOrigin
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref TableName
+        - Statement:
+            - Effect: Allow
+              # Verify the exact actions your Bedrock endpoint needs on deploy day; if the call
+              # is denied the API still works (falls back to the rules parser) and logs the error.
+              Action:
+                - bedrock:*
+              Resource: "*"
+      Events:
+        Search:
+          Type: HttpApi
+          Properties:
+            Path: /search
+            Method: POST
+            ApiId: !Ref Api
+        Health:
+          Type: HttpApi
+          Properties:
+            Path: /health
+            Method: GET
+            ApiId: !Ref Api
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [Content-Type]
+
+Outputs:
+  ApiUrl:
+    Description: Put this in frontend VITE_API_BASE_URL
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
