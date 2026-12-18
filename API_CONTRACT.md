@@ -26,8 +26,8 @@ the backend MUST return `READY`.
 
 ```json
 {
-  "mode": "short_term",
-  "city": "Delhi-NCR",
+  "stay_type": "1_month",
+  "city": "Gurgaon",
   "about": "Winter intern near Cyber City, asthmatic",
   "strict": "Under ₹20k, hospital nearby",
   "flexible": "Less fog, quieter area",
@@ -38,8 +38,8 @@ the backend MUST return `READY`.
 
 | Field | Type | Notes |
 |---|---|---|
-| `mode` | `"short_term"` \| `"long_term"` | `short_term` = 1-month winter stay (uses `winter_live` + `short_term_rent_inr`). `long_term` uses `winter_historical` + `monthly_rent_inr`. |
-| `city` | string | Must match a `WinterListings.city` partition key (`"Delhi-NCR"`, `"Bangalore"`). |
+| `stay_type` | `"1_month"` \| `"long_term"` \| `"buy"` | `"1_month"` uses `winter_live` + `short_term_rent_inr`; `"long_term"` uses `winter_historical` + `monthly_rent_inr`; `"buy"` uses `winter_historical` + `sale_price_inr`. The backend also accepts legacy `mode` as a fallback. |
+| `city` | `"Gurgaon"` \| `"Mumbai"` | Must match a `WinterListings.city` partition key. |
 | `about`, `strict`, `flexible` | string | Free text from the 3 boxes. May be empty. |
 | `clarification_answers` | object \| null | `{ "<question.id>": "<user answer>" }` from the clarification card. |
 | `use_smart_defaults` | boolean | User clicked "Use smart defaults". |
@@ -78,14 +78,25 @@ At most **2** questions. Known question ids: `max_rent_inr`, `max_hospital_km`.
   },
   "results": [
     {
-      "listing": { "...": "full WinterListings item, exactly as AGENTS.md §3A" },
-      "rent_for_mode_inr": 19500,
+      "listing": {
+        "city": "Gurgaon",
+        "listing_id": "gur_002",
+        "listing_type": "rent",
+        "stay_types": ["1_month", "long_term"],
+        "locality": "DLF Phase 4, Gurgaon",
+        "nearby_pois": {
+          "hospital": { "nearest_name": "SCI Hospital", "nearest_km": 0.6, "count_2km": 11 },
+          "station": { "nearest_name": "Sector 42-43", "nearest_km": 0.83, "count_2km": 5 },
+          "park": { "nearest_name": "Warizabad Ecorestoration Park", "nearest_km": 0.53, "count_2km": 51 }
+        }
+      },
+      "price_inr": 19500,
       "winter_score": {
         "total": 52,
         "aqi": 34,
         "fog": 50,
         "rain": 83,
-        "basis": "live_14d"
+        "basis": "live_forecast"
       },
       "match_score": 61,
       "tradeoff_summary": "Cheapest furnished option under ₹20k, 3.1 km to Medanta; air is still poor (PM2.5 ~158), so keep a purifier."
@@ -98,7 +109,8 @@ At most **2** questions. Known question ids: `max_rent_inr`, `max_hospital_km`.
 | Field | Notes |
 |---|---|
 | `results` | Sorted by `match_score` desc, max 10. Only listings that pass every **strict** constraint. |
-| `winter_score.*` | 0–100, higher = more livable. `basis`: `"live_14d"` (short_term) or `"historical_3yr"` (long_term). |
+| `price_inr` | `"1_month"` = `short_term_rent_inr`; `"long_term"` = `monthly_rent_inr`; `"buy"` = `sale_price_inr`. May be `null`. |
+| `winter_score.*` | 0–100, higher = more livable. `basis`: `"live_forecast"` for `"1_month"` or `"historical_3yr"` for `"long_term"` and `"buy"`. |
 | `notes` | Human-readable strings, e.g. "No listings matched every must-have." |
 
 ### Errors
@@ -111,10 +123,13 @@ At most **2** questions. Known question ids: `max_rent_inr`, `max_hospital_km`.
 
 Component scores, each clamped to 0–100:
 
-* **aqi** = `100 × (1 − (pm25 − 15) / 235)` where pm25 is `forecast_14d_avg_pm25` (short_term) or `avg_pm25` (long_term)
-* **fog** = `100 × (1 − fog_days / 10)` short_term (`forecast_14d_fog_days`), `100 × (1 − fog_days / 40)` long_term
-* **rain** = `100 × (1 − avg_winter_rain_mm / 100)` (both modes; `winter_live` has no rain field)
+* **1-month PM2.5** = mean of non-null `winter_live.forecast_7d_avg_pm25` and `winter_live.past_30d_avg_pm25`.
+* **aqi** = `100 × (1 − (pm25 − 15) / 235)`, using the 1-month mean PM2.5 or `winter_historical.avg_pm25` for `"long_term"` and `"buy"`.
+* **fog** = `100 × (1 − fog_days / 10)` for `"1_month"` using `winter_live.forecast_16d_fog_days`; `100 × (1 − fog_days / 40)` for `"long_term"` and `"buy"` using `winter_historical.fog_days_per_winter`.
+* **rain** = `100 × (1 − avg_winter_rain_mm / 100)` using `winter_historical.avg_winter_rain_mm`.
 * **total** = weighted sum with `constraints.weights`
 * **match_score** = `0.6 × total + 0.2 × budget_fit + 0.2 × hospital_proximity`
+
+If a component input is missing or `null`, that component receives a neutral score of `50`. The 1-month PM2.5 component is `50` when neither live PM2.5 value is available. Historical basis values receive `50` when their corresponding historical field is `null`. For match_score, budget_fit receives a neutral score of 50 when price_inr is null, or max_rent_inr is missing, null, or non-positive. Hospital proximity also receives 50 when nearest_hospital_km is null.
 
 The frontend mock (`frontend/src/mocks/mockApi.js`) mirrors this roughly so the UI looks realistic; the backend is the source of truth.
