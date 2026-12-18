@@ -47,9 +47,6 @@ def match_score(listing: dict, ws: dict, c: dict, mode: str) -> int:
     budget_fit = _clamp(100 * (1.5 - rent / c["max_rent_inr"])) if c.get("max_rent_inr") else 50
     hospital = _clamp(100 * (1 - listing["nearest_hospital_km"] / 10))
     score = 0.6 * ws["total"] + 0.2 * budget_fit + 0.2 * hospital
-    near = (c.get("near_locality") or "").lower()
-    if near and any(tok in f"{listing['title']} {listing['locality']}".lower() for tok in near.split() if len(tok) > 3):
-        score += 8  # small bonus for matching the requested area
     return _clamp(score)
 
 

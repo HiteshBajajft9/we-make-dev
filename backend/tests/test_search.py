@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 import constraint_parser
 import scoring
 from handler import lambda_handler
@@ -42,6 +44,11 @@ def test_answers_give_ready_and_respect_strict():
     assert scores == sorted(scores, reverse=True)
 
 
+def test_empty_clarification_answers_give_ready():
+    status, body = post({**BASE, "clarification_answers": {}})
+    assert status == 200 and body["status"] == "READY"
+
+
 def test_smart_defaults_fill_missing_budget():
     status, body = post({**BASE, "strict": "", "use_smart_defaults": True})
     assert body["status"] == "READY"
@@ -58,3 +65,22 @@ def test_bangalore_scores_cleaner_than_delhi():
 def test_bad_mode_is_400():
     status, body = post({**BASE, "mode": "weekly"})
     assert status == 400 and "error" in body
+
+
+@pytest.mark.parametrize("body", [[], "not an object", 42, None])
+def test_non_object_json_body_is_400(body):
+    status, response = post(body)
+    assert status == 400
+    assert response == {"error": "body must be a JSON object"}
+
+
+def test_match_score_uses_only_contract_components():
+    listing = get_listings("Delhi-NCR")[0]
+    constraints = {"max_rent_inr": 30000, "near_locality": "Cyber City"}
+    winter = {"total": 70}
+    rent = scoring.rent_for_mode(listing, "short_term")
+    budget_fit = max(0, min(100, 100 * (1.5 - rent / constraints["max_rent_inr"])))
+    hospital = max(0, min(100, 100 * (1 - listing["nearest_hospital_km"] / 10)))
+    expected = int(round(0.6 * winter["total"] + 0.2 * budget_fit + 0.2 * hospital))
+
+    assert scoring.match_score(listing, winter, constraints, "short_term") == expected

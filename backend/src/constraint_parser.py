@@ -125,11 +125,12 @@ def parse_with_rules(req: dict) -> dict:
 def parse_with_llm(req: dict) -> dict:
     import llm
 
-    allow_questions = not (req.get("clarification_answers") or req.get("use_smart_defaults"))
+    answers = req.get("clarification_answers")
+    allow_questions = not (answers is not None or req.get("use_smart_defaults"))
     payload = {k: req.get(k) for k in ("mode", "city", "about", "strict", "flexible")}
     payload["allow_questions"] = allow_questions
-    if req.get("clarification_answers"):
-        payload["clarification_answers"] = req["clarification_answers"]
+    if answers is not None:
+        payload["clarification_answers"] = answers
     out = llm.call_json(PARSER_SYSTEM, payload, PARSER_SCHEMA)
     constraints = out["constraints"]
     constraints["_hospital_vague"] = False
@@ -137,7 +138,7 @@ def parse_with_llm(req: dict) -> dict:
 
 
 def _finish(req: dict, constraints: dict, questions: list[dict]) -> dict:
-    answered = bool(req.get("clarification_answers")) or bool(req.get("use_smart_defaults"))
+    answered = req.get("clarification_answers") is not None or bool(req.get("use_smart_defaults"))
     if questions and not answered:
         public = {k: v for k, v in constraints.items() if not k.startswith("_")}
         return {"status": "CLARIFY", "questions": questions, "constraints": public}

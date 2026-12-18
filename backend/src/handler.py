@@ -67,6 +67,8 @@ def lambda_handler(event, context=None):
             req = json.loads(raw)
         except json.JSONDecodeError:
             return _response(400, {"error": "body must be JSON"})
+        if not isinstance(req, dict):
+            return _response(400, {"error": "body must be a JSON object"})
         try:
             status, body = search(req)
         except Exception:
