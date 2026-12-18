@@ -18,6 +18,8 @@ SMART_DEFAULTS = {"max_rent_inr": 25000, "max_hospital_km": 3.0}
 QUESTIONS = {
     "max_rent_inr": {"id": "max_rent_inr", "question": "What's your maximum monthly rent?",
                      "suggested_default": "₹25,000"},
+    "buy_budget": {"id": "max_rent_inr", "question": "What's your maximum purchase budget?",
+                   "suggested_default": "e.g. ₹50 lakh"},
     "max_hospital_km": {"id": "max_hospital_km", "question": "How close should the nearest hospital be?",
                         "suggested_default": "3 km"},
 }
@@ -37,16 +39,19 @@ def _to_rupees(num: str, unit: str | None) -> int | None:
         value *= 1_000
     elif unit in ("lakh", "lac", "l"):
         value *= 100_000
+    elif unit in ("crore", "cr"):
+        value *= 10_000_000
     value = int(value)
-    return value if 3_000 <= value <= 1_000_000 else None
+    return value if value >= 3_000 else None
 
 
 def extract_rupees(text: str) -> int | None:
     t = text.lower()
+    units = r"(crore|lakh|lac|cr|k|l)?"
     patterns = [
-        r"(?:under|below|max(?:imum)?|upto|up to|within|budget(?: of| is)?|less than|<)\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|lac|l)?\b",
-        r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|lac|l)?\b",
-        r"\b(\d+(?:\.\d+)?)\s*(k|lakh|lac)\b",
+        rf"(?:under|below|max(?:imum)?|upto|up to|within|budget(?: of| is)?|less than|<)\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*{units}\b",
+        rf"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*{units}\b",
+        r"\b(\d+(?:\.\d+)?)\s*(crore|lakh|lac|cr|k|l)\b",
     ]
     for p in patterns:
         for m in re.finditer(p, t):
@@ -66,11 +71,26 @@ def _near_locality(text: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
-def _apply_answers(constraints: dict, answers: dict | None, use_defaults: bool) -> dict:
+def _request_stay_type(req: dict) -> str | None:
+    stay_type = req.get("stay_type")
+    if stay_type is None:
+        mode = req.get("mode")
+        return "1_month" if mode == "short_term" else mode
+    return stay_type
+
+
+def _apply_answers(
+    constraints: dict, answers: dict | None, use_defaults: bool, stay_type: str | None
+) -> dict:
     answers = answers or {}
     if constraints.get("max_rent_inr") is None:
-        constraints["max_rent_inr"] = extract_rupees(f"budget {answers.get('max_rent_inr', '')}") or (
-            SMART_DEFAULTS["max_rent_inr"] if use_defaults or "max_rent_inr" in answers else None)
+        amount = extract_rupees(f"budget {answers.get('max_rent_inr', '')}")
+        if amount is not None:
+            constraints["max_rent_inr"] = amount
+        elif stay_type != "buy" and (use_defaults or "max_rent_inr" in answers):
+            constraints["max_rent_inr"] = SMART_DEFAULTS["max_rent_inr"]
+        else:
+            constraints["max_rent_inr"] = None
     if constraints.get("_hospital_vague") or "max_hospital_km" in answers:
         km = extract_km(str(answers.get("max_hospital_km", ""))) or _first_number(answers.get("max_hospital_km"))
         constraints["max_hospital_km"] = km or SMART_DEFAULTS["max_hospital_km"]
@@ -116,7 +136,10 @@ def parse_with_rules(req: dict) -> dict:
 
     questions = []
     if constraints["max_rent_inr"] is None:
-        questions.append(QUESTIONS["max_rent_inr"])
+        questions.append(
+            QUESTIONS["buy_budget"] if _request_stay_type(req) == "buy"
+            else QUESTIONS["max_rent_inr"]
+        )
     if constraints["_hospital_vague"]:
         questions.append(QUESTIONS["max_hospital_km"])
     return _finish(req, constraints, questions)
@@ -127,7 +150,7 @@ def parse_with_llm(req: dict) -> dict:
 
     answers = req.get("clarification_answers")
     allow_questions = not (answers is not None or req.get("use_smart_defaults"))
-    payload = {k: req.get(k) for k in ("mode", "city", "about", "strict", "flexible")}
+    payload = {k: req.get(k) for k in ("mode", "stay_type", "city", "about", "strict", "flexible")}
     payload["allow_questions"] = allow_questions
     if answers is not None:
         payload["clarification_answers"] = answers
@@ -142,7 +165,12 @@ def _finish(req: dict, constraints: dict, questions: list[dict]) -> dict:
     if questions and not answered:
         public = {k: v for k, v in constraints.items() if not k.startswith("_")}
         return {"status": "CLARIFY", "questions": questions, "constraints": public}
-    constraints = _apply_answers(constraints, req.get("clarification_answers"), bool(req.get("use_smart_defaults")))
+    constraints = _apply_answers(
+        constraints,
+        req.get("clarification_answers"),
+        bool(req.get("use_smart_defaults")),
+        _request_stay_type(req),
+    )
     return {"status": "READY", "constraints": constraints}
 
 

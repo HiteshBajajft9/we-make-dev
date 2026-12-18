@@ -44,7 +44,7 @@ def search(req: dict) -> tuple[int, dict]:
         return 400, {"error": f"city must be one of {sorted(CITIES)}"}
 
     mode = "short_term" if stay_type == "1_month" else "long_term"
-    parser_req = {**req, "mode": mode}
+    parser_req = {**req, "stay_type": stay_type, "mode": mode}
 
     parsed = constraint_parser.parse(parser_req)
     if parsed["status"] == "CLARIFY":
@@ -55,13 +55,13 @@ def search(req: dict) -> tuple[int, dict]:
         listing for listing in repository.get_listings(city)
         if stay_type in listing.get("stay_types", [])
     ]
-    results = scoring.rank(listings, constraints, mode, config.MAX_RESULTS)
+    results = scoring.rank(listings, constraints, stay_type, config.MAX_RESULTS)
     notes = []
     if not listings:
         notes.append(f"No listings found for {city}.")
     elif not results:
         notes.append("No listings matched every must-have. Try a higher budget or a larger hospital distance.")
-    tradeoff.add_summaries(results, constraints, mode)
+    tradeoff.add_summaries(results, constraints, stay_type)
     return 200, {"status": "READY", "constraints": constraints, "results": results, "notes": notes}
 
 

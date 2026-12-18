@@ -13,9 +13,9 @@ import tradeoff
 from handler import lambda_handler
 from repository import get_listings
 
-BASE = {"mode": "short_term", "city": "Delhi-NCR",
+BASE = {"stay_type": "1_month", "city": "Gurgaon",
         "about": "Winter intern near Cyber City, asthmatic",
-        "strict": "Under ₹20k, hospital nearby", "flexible": "Less fog, quieter area"}
+        "strict": "Under ₹100k, hospital nearby", "flexible": "Less fog, quieter area"}
 
 
 def post(body):
@@ -27,6 +27,10 @@ def post(body):
 def test_extract_rupees():
     assert constraint_parser.extract_rupees("Under ₹20k") == 20000
     assert constraint_parser.extract_rupees("budget 1.5 lakh") == 150000
+    assert constraint_parser.extract_rupees("budget 2.5 L") == 250000
+    assert constraint_parser.extract_rupees("1.5 lac") == 150000
+    assert constraint_parser.extract_rupees("Under ₹1.2 crore") == 12000000
+    assert constraint_parser.extract_rupees("budget 2 cr") == 20000000
     assert constraint_parser.extract_rupees("Rs 18,000 max") == 18000
     assert constraint_parser.extract_rupees("2bhk within 3 km") is None
 
@@ -43,7 +47,7 @@ def test_answers_give_ready_and_respect_strict():
     assert body["status"] == "READY"
     assert body["constraints"]["max_hospital_km"] == 3
     for r in body["results"]:
-        assert r["rent_for_mode_inr"] <= 20000
+        assert r["price_inr"] <= 100000
         assert r["listing"]["nearest_hospital_km"] <= 3
         assert r["tradeoff_summary"]
     scores = [r["match_score"] for r in body["results"]]
@@ -109,7 +113,7 @@ def test_bedrock_timeout_during_summaries_uses_templates(monkeypatch):
         "status": "READY",
         "questions": [],
         "constraints": {
-            "max_rent_inr": 20000,
+            "max_rent_inr": 100000,
             "min_bhk": None,
             "furnished_required": False,
             "max_hospital_km": 3,
@@ -134,18 +138,22 @@ def test_bedrock_timeout_during_summaries_uses_templates(monkeypatch):
     assert client.messages.create.call_args_list[0].kwargs["max_tokens"] == 600
     assert client.messages.create.call_args_list[1].kwargs["max_tokens"] == 800
     for result in body["results"]:
-        assert result["tradeoff_summary"] == tradeoff.template_summary(result, "short_term")
+        assert result["tradeoff_summary"] == tradeoff.template_summary(result, "1_month")
 
 
-def test_bangalore_scores_cleaner_than_delhi():
-    blr = scoring.winter_score(get_listings("Bangalore")[0], "long_term")
-    dli = scoring.winter_score(get_listings("Delhi-NCR")[0], "long_term")
-    assert blr["total"] > dli["total"]
-    assert blr["basis"] == "historical_3yr"
+def test_long_term_and_buy_use_historical_scores():
+    gurgaon = scoring.winter_score(get_listings("Gurgaon")[0], "long_term")
+    mumbai_buy = next(
+        listing for listing in get_listings("Mumbai")
+        if listing["listing_type"] == "buy"
+    )
+    mumbai = scoring.winter_score(mumbai_buy, "buy")
+    assert gurgaon["basis"] == "historical_3yr"
+    assert mumbai["basis"] == "historical_3yr"
 
 
 def test_bad_mode_is_400():
-    status, body = post({**BASE, "mode": "weekly"})
+    status, body = post({"stay_type": "weekly", "city": "Gurgaon"})
     assert status == 400 and "error" in body
 
 
@@ -157,12 +165,153 @@ def test_non_object_json_body_is_400(body):
 
 
 def test_match_score_uses_only_contract_components():
-    listing = get_listings("Delhi-NCR")[0]
+    listing = get_listings("Gurgaon")[0]
     constraints = {"max_rent_inr": 30000, "near_locality": "Cyber City"}
     winter = {"total": 70}
-    rent = scoring.rent_for_mode(listing, "short_term")
-    budget_fit = max(0, min(100, 100 * (1.5 - rent / constraints["max_rent_inr"])))
+    price = scoring.price_for_stay_type(listing, "1_month")
+    budget_fit = max(0, min(100, 100 * (1.5 - price / constraints["max_rent_inr"])))
     hospital = max(0, min(100, 100 * (1 - listing["nearest_hospital_km"] / 10)))
     expected = int(round(0.6 * winter["total"] + 0.2 * budget_fit + 0.2 * hospital))
 
-    assert scoring.match_score(listing, winter, constraints, "short_term") == expected
+    assert scoring.match_score(listing, winter, constraints, "1_month") == expected
+
+
+@pytest.mark.parametrize(
+    ("stay_type", "expected_price"),
+    [("1_month", 30000), ("long_term", 24000), ("buy", 12500000)],
+)
+def test_rank_selects_price_for_each_stay_type(stay_type, expected_price):
+    listing = {
+        "listing_id": "test_001",
+        "listing_type": "buy" if stay_type == "buy" else "rent",
+        "short_term_rent_inr": 30000,
+        "monthly_rent_inr": 24000,
+        "sale_price_inr": 12500000,
+        "winter_live": {
+            "forecast_7d_avg_pm25": 40,
+            "past_30d_avg_pm25": 60,
+            "forecast_16d_fog_days": 2,
+        },
+        "winter_historical": {
+            "avg_pm25": 70,
+            "fog_days_per_winter": 20,
+            "avg_winter_rain_mm": 40,
+        },
+        "nearest_hospital_km": 1,
+    }
+
+    result = scoring.rank([listing], {}, stay_type)[0]
+
+    assert result["price_inr"] == expected_price
+    assert "rent_for_mode_inr" not in result
+
+
+def test_1_month_averages_available_live_pm25_values():
+    listing = {
+        "winter_live": {
+            "forecast_7d_avg_pm25": 45,
+            "past_30d_avg_pm25": 75,
+            "forecast_16d_fog_days": 2.5,
+        },
+        "winter_historical": {"avg_winter_rain_mm": 40},
+    }
+
+    result = scoring.winter_score(listing, "1_month")
+
+    assert result == {
+        "total": 75,
+        "aqi": 81,
+        "fog": 75,
+        "rain": 60,
+        "basis": "live_forecast",
+    }
+
+
+def test_null_score_inputs_and_price_are_neutral_and_safe():
+    listing = {
+        "short_term_rent_inr": None,
+        "winter_live": {
+            "forecast_7d_avg_pm25": None,
+            "past_30d_avg_pm25": None,
+            "forecast_16d_fog_days": None,
+        },
+        "winter_historical": {"avg_pm25": None, "fog_days_per_winter": None,
+                              "avg_winter_rain_mm": None},
+        "nearest_hospital_km": None,
+    }
+
+    result = scoring.rank([listing], {}, "1_month")[0]
+
+    assert result["price_inr"] is None
+    assert result["winter_score"] == {
+        "total": 50,
+        "aqi": 50,
+        "fog": 50,
+        "rain": 50,
+        "basis": "live_forecast",
+    }
+    assert result["match_score"] == 50
+    assert scoring.rank([listing], {"max_rent_inr": 1000}, "1_month") == []
+
+
+def test_buy_parser_asks_purchase_budget_without_rent_default():
+    clarify = constraint_parser.parse_with_rules({"stay_type": "buy"})
+    ready = constraint_parser.parse_with_rules(
+        {"stay_type": "buy", "use_smart_defaults": True}
+    )
+
+    assert clarify["questions"][0]["question"] == "What's your maximum purchase budget?"
+    assert clarify["constraints"]["max_rent_inr"] is None
+    assert ready["status"] == "READY"
+    assert ready["constraints"]["max_rent_inr"] is None
+
+
+def test_tradeoff_formats_buy_price_and_mentions_nearby_pois():
+    result = {
+        "listing": {
+            "listing_id": "mum_001",
+            "title": "Test flat",
+            "listing_type": "buy",
+            "winter_live": {},
+            "winter_historical": {"avg_pm25": 70, "fog_days_per_winter": 20},
+            "nearest_hospital_km": 1,
+            "nearest_hospital_name": "Test Hospital",
+            "nearby_pois": {
+                "station": {"nearest_name": "Central Station", "nearest_km": 0.8},
+                "park": {"nearest_name": "Central Park", "nearest_km": 0.5},
+            },
+        },
+        "price_inr": 15000000,
+        "winter_score": {"total": 50},
+    }
+
+    summary = tradeoff.template_summary(result, "buy")
+
+    assert "₹1.5 crore" in summary
+    assert "station Central Station (0.8 km)" in summary
+    assert "park Central Park (0.5 km)" in summary
+
+
+def test_tradeoff_handles_null_price_and_weather():
+    result = {
+        "listing": {
+            "listing_id": "gur_001",
+            "title": "Test flat",
+            "listing_type": "rent",
+            "winter_live": {
+                "forecast_7d_avg_pm25": None,
+                "past_30d_avg_pm25": None,
+                "forecast_16d_fog_days": None,
+            },
+            "winter_historical": {},
+            "nearby_pois": None,
+        },
+        "price_inr": None,
+        "winter_score": {"total": 50},
+    }
+
+    summary = tradeoff.template_summary(result, "1_month")
+
+    assert "Price unavailable" in summary
+    assert "air data unavailable" in summary
+    assert "fog data unavailable" in summary

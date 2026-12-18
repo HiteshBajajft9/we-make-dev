@@ -18,6 +18,7 @@ def test_search_filters_listings_by_stay_type(
     monkeypatch.setattr(handler.config, "LISTINGS_SOURCE", "local")
     parser_requests = []
     ranked_listings = []
+    ranked_stay_types = []
 
     def parse(req):
         parser_requests.append(req)
@@ -25,6 +26,7 @@ def test_search_filters_listings_by_stay_type(
 
     def rank(listings, constraints, mode, limit):
         ranked_listings.extend(listings)
+        ranked_stay_types.append(mode)
         return []
 
     monkeypatch.setattr(handler.constraint_parser, "parse", parse)
@@ -35,6 +37,7 @@ def test_search_filters_listings_by_stay_type(
 
     assert status == 200 and body["status"] == "READY"
     assert parser_requests[0]["mode"] == expected_mode
+    assert ranked_stay_types == [expected_stay_type]
     assert ranked_listings
     assert all(expected_stay_type in listing["stay_types"] for listing in ranked_listings)
     assert all(listing["city"] == "Gurgaon" for listing in ranked_listings)
