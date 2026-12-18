@@ -1,2 +1,2 @@
 # Bundled into the Lambda by `sam build`. boto3 is already in the Lambda runtime.
-anthropic[bedrock]
+anthropic[bedrock]==2.22.0

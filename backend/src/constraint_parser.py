@@ -131,7 +131,7 @@ def parse_with_llm(req: dict) -> dict:
     payload["allow_questions"] = allow_questions
     if answers is not None:
         payload["clarification_answers"] = answers
-    out = llm.call_json(PARSER_SYSTEM, payload, PARSER_SCHEMA)
+    out = llm.call_json(PARSER_SYSTEM, payload, PARSER_SCHEMA, max_tokens=600)
     constraints = out["constraints"]
     constraints["_hospital_vague"] = False
     return _finish(req, constraints, out.get("questions", [])[:2])

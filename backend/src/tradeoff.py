@@ -48,7 +48,7 @@ def add_summaries(results: list[dict], constraints: dict, mode: str) -> None:
             out = llm.call_json(TRADEOFF_SYSTEM,
                                 {"mode": mode, "user_constraints": constraints,
                                  "ranked_flats": [_facts(r, mode) for r in results]},
-                                TRADEOFF_SCHEMA)
+                                TRADEOFF_SCHEMA, max_tokens=800)
             by_id = {s["listing_id"]: s["summary"] for s in out["summaries"]}
             for r in results:
                 r["tradeoff_summary"] = by_id.get(r["listing"]["listing_id"]) or template_summary(r, mode)

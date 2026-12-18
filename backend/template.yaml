@@ -41,10 +41,11 @@ Resources:
             TableName: !Ref TableName
         - Statement:
             - Effect: Allow
-              # Verify the exact actions your Bedrock endpoint needs on deploy day; if the call
-              # is denied the API still works (falls back to the rules parser) and logs the error.
               Action:
-                - bedrock:*
+                - bedrock-mantle:CreateInference
+                - bedrock-mantle:GetProject
+                - bedrock-mantle:ListProjects
+                - bedrock-mantle:ListTagsForResource
               Resource: "*"
       Events:
         Search:
@@ -63,6 +64,9 @@ Resources:
   Api:
     Type: AWS::Serverless::HttpApi
     Properties:
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 5
+        ThrottlingBurstLimit: 10
       CorsConfiguration:
         AllowOrigins: [!Ref AllowedOrigin]
         AllowMethods: [GET, POST, OPTIONS]

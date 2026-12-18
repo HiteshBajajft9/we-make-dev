@@ -1,9 +1,15 @@
 import json
+import sys
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
+import config
 import constraint_parser
+import llm
 import scoring
+import tradeoff
 from handler import lambda_handler
 from repository import get_listings
 
@@ -53,6 +59,82 @@ def test_smart_defaults_fill_missing_budget():
     status, body = post({**BASE, "strict": "", "use_smart_defaults": True})
     assert body["status"] == "READY"
     assert body["constraints"]["max_rent_inr"] == 25000
+
+
+def test_bedrock_timeout_during_parse_falls_back_to_rules(monkeypatch):
+    client = Mock()
+    client.messages.create.side_effect = TimeoutError("request timed out")
+    monkeypatch.setattr(config, "LLM_PROVIDER", "bedrock")
+    monkeypatch.setattr(llm, "_get_client", lambda: client)
+
+    status, body = post(BASE)
+
+    assert status == 200 and body["status"] == "CLARIFY"
+    assert body["questions"][0]["id"] == "max_hospital_km"
+    assert client.messages.create.call_args.kwargs["max_tokens"] == 600
+
+
+@pytest.mark.parametrize(
+    ("timeout", "retries", "expected_timeout", "expected_retries"),
+    [(None, None, 8.0, 0), ("5.5", "2", 5.5, 2)],
+)
+def test_bedrock_client_reads_timeout_and_retry_settings(
+    monkeypatch, timeout, retries, expected_timeout, expected_retries
+):
+    client_factory = Mock(return_value=Mock())
+    monkeypatch.setitem(
+        sys.modules, "anthropic", SimpleNamespace(AnthropicBedrockMantle=client_factory)
+    )
+    monkeypatch.setattr(llm, "_client", None)
+    if timeout is None:
+        monkeypatch.delenv("BEDROCK_TIMEOUT_SECONDS", raising=False)
+    else:
+        monkeypatch.setenv("BEDROCK_TIMEOUT_SECONDS", timeout)
+    if retries is None:
+        monkeypatch.delenv("BEDROCK_MAX_RETRIES", raising=False)
+    else:
+        monkeypatch.setenv("BEDROCK_MAX_RETRIES", retries)
+
+    llm._get_client()
+
+    client_factory.assert_called_once_with(
+        aws_region=config.BEDROCK_REGION,
+        timeout=expected_timeout,
+        max_retries=expected_retries,
+    )
+
+
+def test_bedrock_timeout_during_summaries_uses_templates(monkeypatch):
+    parser_result = {
+        "status": "READY",
+        "questions": [],
+        "constraints": {
+            "max_rent_inr": 20000,
+            "min_bhk": None,
+            "furnished_required": False,
+            "max_hospital_km": 3,
+            "health_sensitive": True,
+            "near_locality": "Cyber City",
+            "weights": {"aqi": 0.7, "fog": 0.2, "rain": 0.1},
+        },
+    }
+    parser_response = SimpleNamespace(
+        stop_reason="end_turn",
+        content=[SimpleNamespace(type="text", text=json.dumps(parser_result))],
+    )
+    client = Mock()
+    client.messages.create.side_effect = [parser_response, TimeoutError("request timed out")]
+    monkeypatch.setattr(config, "LLM_PROVIDER", "bedrock")
+    monkeypatch.setattr(llm, "_get_client", lambda: client)
+
+    status, body = post({**BASE, "clarification_answers": {"max_hospital_km": "3 km"}})
+
+    assert status == 200 and body["status"] == "READY"
+    assert len(client.messages.create.call_args_list) == 2
+    assert client.messages.create.call_args_list[0].kwargs["max_tokens"] == 600
+    assert client.messages.create.call_args_list[1].kwargs["max_tokens"] == 800
+    for result in body["results"]:
+        assert result["tradeoff_summary"] == tradeoff.template_summary(result, "short_term")
 
 
 def test_bangalore_scores_cleaner_than_delhi():

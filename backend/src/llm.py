@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 
 import config
 
@@ -13,11 +14,17 @@ def _get_client():
     if _client is None:
         from anthropic import AnthropicBedrockMantle  # imported lazily: not needed in rules mode
 
-        _client = AnthropicBedrockMantle(aws_region=config.BEDROCK_REGION)
+        # At defaults, worst case is two 8s calls per search (16s total), below
+        # Lambda's 29s timeout and API Gateway's 30s limit.
+        _client = AnthropicBedrockMantle(
+            aws_region=config.BEDROCK_REGION,
+            timeout=float(os.environ.get("BEDROCK_TIMEOUT_SECONDS", "8")),
+            max_retries=int(os.environ.get("BEDROCK_MAX_RETRIES", "0")),
+        )
     return _client
 
 
-def call_json(system: str, user_payload: dict, schema: dict, max_tokens: int = 4000) -> dict:
+def call_json(system: str, user_payload: dict, schema: dict, max_tokens: int = 600) -> dict:
     """One Claude call that must return JSON matching `schema` (structured outputs)."""
     response = _get_client().messages.create(
         model=config.BEDROCK_MODEL_ID,
