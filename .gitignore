@@ -45,6 +45,8 @@ data-pipeline/data/raw/*
 !data-pipeline/data/raw/.gitkeep
 data-pipeline/data/processed/*
 !data-pipeline/data/processed/.gitkeep
+# ...except the final ~100-item output, so teammates get real data without running the pipeline
+!data-pipeline/data/processed/enriched_listings.json
 data-pipeline/data/cache/
 
 # ---- Editors / OS ----

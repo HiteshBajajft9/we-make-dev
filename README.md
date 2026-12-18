@@ -62,10 +62,5 @@ VITE_API_BASE_URL=http://localhost:8787
 
 ## Mock data
 
-The same 14 contract-shaped listings (8 Delhi-NCR, 6 Bangalore) live in three places so nobody blocks anyone:
-
-* `data-pipeline/sample/listings.sample.json` — can be seeded into DynamoDB for an early end-to-end test
-* `backend/src/fixtures/listings.json` — used when `LISTINGS_SOURCE=local`
-* `frontend/src/mocks/listings.json` — used when `VITE_USE_MOCK_API=true`
-
-Values are realistic but **made up**. Real data comes from the pipeline.
+* **Real data:** `data-pipeline/data/processed/enriched_listings.json`: 100 real 99acres listings (Gurgaon + Mumbai, rent + buy) enriched with hospitals and winter data, in the current AGENTS.md §3A contract. Committed, so you can use it without running the pipeline.
+* **Old mocks:** `backend/src/fixtures/listings.json` (`LISTINGS_SOURCE=local`) and `frontend/src/mocks/listings.json` (`VITE_USE_MOCK_API=true`) still hold 14 made-up Delhi-NCR / Bangalore listings in the **old** contract. Their owners should switch them to the real file.
