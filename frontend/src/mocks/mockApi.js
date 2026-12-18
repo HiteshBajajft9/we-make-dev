@@ -171,7 +171,21 @@ export async function mockSearch(req) {
         tradeoff_summary: summary(l, price, stayType),
       }
     })
-    .sort((a, b) => b.match_score - a.match_score)
+    .sort((a, b) => {
+      const preferred = typeof c.near_locality === 'string'
+        ? c.near_locality.trim().toLowerCase()
+        : ''
+      const aLocality = typeof a.listing?.locality === 'string'
+        ? a.listing.locality.split(',')[0].trim().toLowerCase()
+        : ''
+      const bLocality = typeof b.listing?.locality === 'string'
+        ? b.listing.locality.split(',')[0].trim().toLowerCase()
+        : ''
+      const aExact = preferred !== '' && aLocality === preferred
+      const bExact = preferred !== '' && bLocality === preferred
+      if (aExact !== bExact) return aExact ? -1 : 1
+      return b.match_score - a.match_score
+    })
     .slice(0, 10)
 
   const notes = []

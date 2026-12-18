@@ -1,6 +1,152 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #0f172a;
+  background: #edf5fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  min-width: 320px;
+  background: #edf5fa;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.12), transparent 24rem),
+    linear-gradient(145deg, #f7fbfd 0%, #edf5fa 58%, #eaf2f8 100%);
+}
+
+button,
+select,
+textarea,
+input {
+  font: inherit;
+}
+
+button,
+select,
+input,
+textarea {
+  transition-property: border-color, background-color, color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes glow-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18px, -10px, 0) scale(1.05); }
+}
+
+@keyframes float-snow {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.45; }
+  50% { transform: translate3d(7px, -14px, 0); opacity: 0.9; }
+}
+
+.page-enter {
+  animation: page-enter 520ms ease-out both;
+}
+
+.hero-glow {
+  animation: glow-drift 12s ease-in-out infinite;
+}
+
+.winter-particle {
+  animation: float-snow 7s ease-in-out infinite;
+}
+
+.winter-particle:nth-child(2) { animation-delay: -2.1s; }
+.winter-particle:nth-child(3) { animation-delay: -4.3s; }
+.winter-particle:nth-child(4) { animation-delay: -1.4s; }
+
+.score-bar-fill {
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .leaflet-container {
   font: inherit;
+  background: #dcecf4;
+}
+
+.leaflet-control-zoom,
+.leaflet-popup-content-wrapper {
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+
+.leaflet-control-zoom {
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.leaflet-control-zoom a {
+  color: #0f4c66;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+}
+
+.leaflet-popup-tip {
+  box-shadow: 4px 4px 10px rgba(15, 23, 42, 0.08);
+}
+
+.leaflet-control-attribution {
+  border-top-left-radius: 8px;
+  color: #475569;
+  font-size: 9px;
+  line-height: 1.25;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(8px);
+}
+
+.map-layer-control button {
+  min-height: 34px;
+}
+
+.map-layer-control button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.map-layer-control button[aria-pressed="true"] {
+  box-shadow: 0 3px 10px rgba(8, 47, 73, 0.18);
+}
+
+.leaflet-control-attribution a {
+  color: #075985;
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+}
+
+@media (max-width: 420px) {
+  .map-layer-control {
+    right: 8px;
+    top: 8px;
+    max-width: calc(100% - 3.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

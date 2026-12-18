@@ -34,33 +34,42 @@ export default function StayForm({ form, onChange, onSubmit, loading }) {
         e.preventDefault()
         onSubmit()
       }}
-      className="space-y-4"
+      className="grid gap-2 rounded-[26px] border border-white/90 bg-white/95 p-3 shadow-[0_24px_65px_rgba(7,42,66,0.2)] backdrop-blur-xl sm:gap-2.5 sm:p-4 md:grid-cols-2"
     >
-      <ModeToggle value={form.stay_type} onChange={(stay_type) => set({ stay_type })} />
-      <CityPicker value={form.city} onChange={(city) => set({ city })} />
+      <div className="col-span-full flex items-start justify-between gap-3">
+        <div>
+          <div className="text-base font-bold tracking-tight text-slate-900">Build your search</div>
+          <div className="mt-0.5 text-xs text-slate-500">A few details help us find a better fit.</div>
+        </div>
+        <span className="rounded-full bg-cyan-50 px-2.5 py-1 text-[10px] font-bold tracking-wide text-cyan-800 uppercase">Winter edit</span>
+      </div>
+      <div className="col-span-full grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(180px,0.7fr)] md:items-end">
+        <ModeToggle value={form.stay_type} onChange={(stay_type) => set({ stay_type })} />
+        <CityPicker value={form.city} onChange={(city) => set({ city })} />
+      </div>
 
       {BOXES.map((b) => (
-        <label key={b.key} className="block">
+        <label key={b.key} className={`block ${b.key === 'about' ? 'col-span-full' : 'md:col-span-1'}`}>
           <span className="text-sm font-medium text-slate-700">{b.label}</span>
           <textarea
             rows={2}
             value={form[b.key]}
             placeholder={b.placeholder}
             onChange={(e) => set({ [b.key]: e.target.value })}
-            className="mt-1 w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none"
+            className="mt-1 w-full resize-none rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-sm leading-5 text-slate-800 placeholder:text-slate-400 hover:border-sky-300 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100 focus:outline-none lg:h-12"
           />
         </label>
       ))}
 
-      <div>
-        <div className="mb-1.5 text-xs font-medium tracking-wide text-slate-500 uppercase">Try an example</div>
+      <div className="col-span-full">
+        <div className="mb-1 text-xs font-medium tracking-wide text-slate-500 uppercase">Try an example</div>
         <div className="flex flex-wrap gap-2">
           {EXAMPLES.map((ex) => (
             <button
               key={ex.label}
               type="button"
               onClick={() => onChange(ex.value)}
-              className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-800 hover:bg-sky-100"
+              className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-medium text-sky-800 shadow-sm hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-100 hover:shadow-md"
             >
               {ex.label}
             </button>
@@ -71,7 +80,7 @@ export default function StayForm({ form, onChange, onSubmit, loading }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+        className="col-span-full w-full rounded-xl bg-[linear-gradient(135deg,#075985,#0e7490)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(14,116,144,0.25)] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(14,116,144,0.32)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? 'Thinking…' : 'Find winter-ready flats'}
       </button>
