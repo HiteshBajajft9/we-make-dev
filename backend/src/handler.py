@@ -12,7 +12,9 @@ import scoring
 import tradeoff
 
 logging.getLogger().setLevel(logging.INFO)
-MODES = {"short_term", "long_term"}
+STAY_TYPES = {"1_month", "long_term", "buy"}
+CITIES = {"Gurgaon", "Mumbai"}
+LEGACY_MODE_ALIASES = {"short_term": "1_month"}
 
 
 def _response(status: int, body: dict | None) -> dict:
@@ -29,18 +31,30 @@ def _response(status: int, body: dict | None) -> dict:
 
 
 def search(req: dict) -> tuple[int, dict]:
-    mode, city = req.get("mode"), req.get("city")
-    if mode not in MODES:
-        return 400, {"error": f"mode must be one of {sorted(MODES)}"}
+    stay_type = req.get("stay_type")
+    if stay_type is None:
+        stay_type = req.get("mode")
+    stay_type = LEGACY_MODE_ALIASES.get(stay_type, stay_type)
+    city = req.get("city")
+    if stay_type not in STAY_TYPES:
+        return 400, {"error": f"stay_type must be one of {sorted(STAY_TYPES)}"}
     if not city:
         return 400, {"error": "city is required"}
+    if city not in CITIES:
+        return 400, {"error": f"city must be one of {sorted(CITIES)}"}
 
-    parsed = constraint_parser.parse(req)
+    mode = "short_term" if stay_type == "1_month" else "long_term"
+    parser_req = {**req, "mode": mode}
+
+    parsed = constraint_parser.parse(parser_req)
     if parsed["status"] == "CLARIFY":
         return 200, parsed
 
     constraints = parsed["constraints"]
-    listings = repository.get_listings(city)
+    listings = [
+        listing for listing in repository.get_listings(city)
+        if stay_type in listing.get("stay_types", [])
+    ]
     results = scoring.rank(listings, constraints, mode, config.MAX_RESULTS)
     notes = []
     if not listings:
