@@ -1,4 +1,33 @@
-export const formatINR = (n) => `₹${Number(n).toLocaleString('en-IN')}`
+export const formatINR = (n) => n == null ? 'Price unavailable' : `₹${Number(n).toLocaleString('en-IN')}`
+
+export function formatPrice(priceInr, stayType) {
+  if (priceInr == null) return 'Price unavailable'
+  if (stayType === 'buy') {
+    const crores = priceInr / 10000000
+    if (crores >= 1) {
+      return `₹${crores.toFixed(crores % 1 ? 2 : 0)} crore`
+    }
+    return `₹${(priceInr / 100000).toFixed(2)} lakh`
+  }
+  return `${formatINR(priceInr)}/mo`
+}
+
+export function getPoiEntries(listing) {
+  const nearbyPois = listing?.nearby_pois || {}
+  return ['hospital', 'station', 'park'].flatMap((type) => {
+    const poi = nearbyPois[type]
+    if (typeof poi?.nearest_name !== 'string' || poi.nearest_name.trim() === '') return []
+    if (poi.nearest_km == null || poi.nearest_km === '') return []
+    const distance = Number(poi.nearest_km)
+    if (!Number.isFinite(distance)) return []
+    return [{
+      type,
+      label: type === 'station' ? 'Station' : type[0].toUpperCase() + type.slice(1),
+      name: poi.nearest_name.trim(),
+      distance,
+    }]
+  })
+}
 
 // 0–100 score -> Tailwind colour classes + map colour
 export function scoreTone(score) {

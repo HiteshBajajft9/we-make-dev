@@ -1,4 +1,4 @@
-import { formatINR, scoreTone } from '../lib/format'
+import { formatPrice, getPoiEntries, scoreTone } from '../lib/format'
 
 function Bar({ label, value }) {
   const tone = scoreTone(value)
@@ -14,19 +14,10 @@ function Bar({ label, value }) {
 }
 
 export default function ListingCard({ result, rank, selected, onSelect, mode }) {
-  const { listing: l, winter_score: ws } = result
+  const l = result?.listing || {}
+  const ws = result?.winter_score || { total: 50, aqi: 50, fog: 50, rain: 50 }
   const tone = scoreTone(ws.total)
-  const formatPrice = () => {
-    if (result.price_inr == null) return 'Price unavailable'
-    if (mode === 'buy') {
-      const crores = result.price_inr / 10000000
-      const lakhs = result.price_inr / 100000
-      return crores >= 1
-        ? `₹${crores.toFixed(crores % 1 ? 2 : 0)} crore`
-        : `₹${lakhs.toFixed(lakhs % 1 ? 2 : 0)} lakh`
-    }
-    return `${formatINR(result.price_inr)}${mode === '1_month' ? '/mo (1-month stay)' : '/mo'}`
-  }
+  const poiEntries = getPoiEntries(l)
 
   return (
     <button
@@ -41,7 +32,7 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
           <div className="text-xs text-slate-500">#{rank} · {l.locality}</div>
           <div className="truncate font-semibold">{l.title}</div>
           <div className="mt-0.5 text-sm text-slate-700">
-            {formatPrice()}
+            {formatPrice(result.price_inr, mode)}
             {' · '}{l.bhk} BHK{l.is_furnished ? ' · Furnished' : ''}
           </div>
         </div>
@@ -57,9 +48,19 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
         <Bar label="Rain" value={ws.rain} />
       </div>
 
-      <div className="mt-3 text-xs text-slate-600">
-        🏥 {l.nearest_hospital_km} km · {l.nearest_hospital_name}
-      </div>
+      {poiEntries.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {poiEntries.map((poi) => (
+            <span
+              key={poi.type}
+              className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600"
+              title={`${poi.label}: ${poi.name}${poi.distance == null ? '' : ` (${poi.distance} km)`}`}
+            >
+              {poi.label}: {poi.name}{poi.distance == null ? '' : ` · ${poi.distance} km`}
+            </span>
+          ))}
+        </div>
+      )}
       {result.tradeoff_summary && (
         <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{result.tradeoff_summary}</p>
       )}

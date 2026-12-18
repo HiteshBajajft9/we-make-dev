@@ -1,15 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
-import { formatINR, scoreTone } from '../lib/format'
-
-function formatListingPrice(result, stayType) {
-  if (result.price_inr == null) return 'Price unavailable'
-  if (stayType === 'buy') {
-    const crores = result.price_inr / 10000000
-    return crores >= 1 ? `₹${crores.toFixed(crores % 1 ? 2 : 0)} crore` : `₹${(result.price_inr / 100000).toFixed(2)} lakh`
-  }
-  return `${formatINR(result.price_inr)}/mo`
-}
+import { formatPrice, getPoiEntries, scoreTone } from '../lib/format'
 
 function FitBounds({ points, center }) {
   const map = useMap()
@@ -23,7 +14,17 @@ function FitBounds({ points, center }) {
 
 // CircleMarkers avoid Leaflet's default marker-image issue under Vite and show the score colour.
 export default function MapView({ results, center, selectedId, onSelect, stayType }) {
-  const points = useMemo(() => results.map((r) => [r.listing.lat, r.listing.lng]), [results])
+  const validResults = useMemo(() => results.filter((r) => {
+    const lat = r.listing?.lat
+    const lng = r.listing?.lng
+    const latValue = typeof lat === 'string' ? lat.trim() : lat
+    const lngValue = typeof lng === 'string' ? lng.trim() : lng
+    return latValue != null && latValue !== '' &&
+      lngValue != null && lngValue !== '' &&
+      Number.isFinite(Number(latValue)) &&
+      Number.isFinite(Number(lngValue))
+  }), [results])
+  const points = useMemo(() => validResults.map((r) => [Number(r.listing.lat), Number(r.listing.lng)]), [validResults])
 
   return (
     <MapContainer center={center} zoom={11} className="h-full min-h-80 w-full rounded-xl" scrollWheelZoom>
@@ -32,20 +33,31 @@ export default function MapView({ results, center, selectedId, onSelect, stayTyp
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <FitBounds points={points} center={center} />
-      {results.map((r) => {
+      {validResults.map((r) => {
         const l = r.listing
         const selected = l.listing_id === selectedId
+        const poiEntries = getPoiEntries(l)
+        const winterScore = r.winter_score?.total ?? 50
         return (
           <CircleMarker
             key={l.listing_id}
-            center={[l.lat, l.lng]}
+            center={[Number(l.lat), Number(l.lng)]}
             radius={selected ? 13 : 9}
-            pathOptions={{ color: selected ? '#0c4a6e' : '#fff', weight: 2, fillColor: scoreTone(r.winter_score.total).hex, fillOpacity: 0.9 }}
+            pathOptions={{ color: selected ? '#0c4a6e' : '#fff', weight: 2, fillColor: scoreTone(winterScore).hex, fillOpacity: 0.9 }}
             eventHandlers={{ click: () => onSelect(l.listing_id) }}
           >
             <Popup>
               <div className="font-semibold">{l.title}</div>
-              <div>{formatListingPrice(r, stayType)} · Winter score {r.winter_score.total}</div>
+              <div>{formatPrice(r.price_inr, stayType)} · Winter score {r.winter_score?.total ?? 'N/A'}</div>
+              {poiEntries.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {poiEntries.map((poi) => (
+                    <span key={poi.type} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">
+                      {poi.label}: {poi.name}{poi.distance == null ? '' : ` · ${poi.distance} km`}
+                    </span>
+                  ))}
+                </div>
+              )}
             </Popup>
           </CircleMarker>
         )
