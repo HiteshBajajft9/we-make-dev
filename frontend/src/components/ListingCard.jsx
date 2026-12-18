@@ -16,6 +16,17 @@ function Bar({ label, value }) {
 export default function ListingCard({ result, rank, selected, onSelect, mode }) {
   const { listing: l, winter_score: ws } = result
   const tone = scoreTone(ws.total)
+  const formatPrice = () => {
+    if (result.price_inr == null) return 'Price unavailable'
+    if (mode === 'buy') {
+      const crores = result.price_inr / 10000000
+      const lakhs = result.price_inr / 100000
+      return crores >= 1
+        ? `₹${crores.toFixed(crores % 1 ? 2 : 0)} crore`
+        : `₹${lakhs.toFixed(lakhs % 1 ? 2 : 0)} lakh`
+    }
+    return `${formatINR(result.price_inr)}${mode === '1_month' ? '/mo (1-month stay)' : '/mo'}`
+  }
 
   return (
     <button
@@ -30,8 +41,7 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
           <div className="text-xs text-slate-500">#{rank} · {l.locality}</div>
           <div className="truncate font-semibold">{l.title}</div>
           <div className="mt-0.5 text-sm text-slate-700">
-            {formatINR(result.rent_for_mode_inr)}
-            <span className="text-slate-500">/mo{mode === 'short_term' ? ' (short stay)' : ''}</span>
+            {formatPrice()}
             {' · '}{l.bhk} BHK{l.is_furnished ? ' · Furnished' : ''}
           </div>
         </div>

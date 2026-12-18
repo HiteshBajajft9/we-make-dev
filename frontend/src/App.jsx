@@ -6,14 +6,14 @@ import ResultsList from './components/ResultsList'
 import StayForm from './components/StayForm'
 import { CITIES, USE_MOCK_API } from './config'
 
-const EMPTY_FORM = { mode: 'short_term', city: 'Delhi-NCR', about: '', strict: '', flexible: '' }
+const EMPTY_FORM = { stay_type: '1_month', city: 'Gurgaon', about: '', strict: '', flexible: '' }
 
 export default function App() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [response, setResponse] = useState(null) // last API response (CLARIFY or READY)
-  const [searchedMode, setSearchedMode] = useState(form.mode)
+  const [searchedMode, setSearchedMode] = useState(form.stay_type)
   const [selectedId, setSelectedId] = useState(null)
 
   async function run(extra = {}) {
@@ -22,7 +22,7 @@ export default function App() {
     try {
       const res = await searchFlats({ ...form, clarification_answers: null, use_smart_defaults: false, ...extra })
       setResponse(res)
-      setSearchedMode(form.mode)
+      setSearchedMode(form.stay_type)
       setSelectedId(res.results?.[0]?.listing.listing_id ?? null)
     } catch (e) {
       setError(e.message)
@@ -80,7 +80,7 @@ export default function App() {
             )}
           </section>
           <section className="order-1 h-80 lg:order-2 lg:h-full">
-            <MapView results={results} center={city.center} selectedId={selectedId} onSelect={setSelectedId} />
+            <MapView results={results} center={city.center} selectedId={selectedId} onSelect={setSelectedId} stayType={searchedMode} />
           </section>
         </main>
       </div>

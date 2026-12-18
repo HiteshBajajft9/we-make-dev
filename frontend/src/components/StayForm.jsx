@@ -4,18 +4,18 @@ import ModeToggle from './ModeToggle'
 const EXAMPLES = [
   {
     label: 'Asthmatic intern, Gurgaon',
-    value: { mode: 'short_term', city: 'Delhi-NCR', about: 'Winter intern near Cyber City, asthmatic',
+    value: { stay_type: '1_month', city: 'Gurgaon', about: 'Winter intern near DLF Phase 3, asthmatic',
       strict: 'Under ₹20k, hospital nearby', flexible: 'Less fog, quieter area' },
   },
   {
-    label: 'Family moving to Bangalore',
-    value: { mode: 'long_term', city: 'Bangalore', about: 'Family with a toddler, working near Bellandur',
+    label: 'Family moving to Mumbai',
+    value: { stay_type: 'long_term', city: 'Mumbai', about: 'Family with a toddler, working near Andheri',
       strict: '2BHK, under ₹35k, hospital within 2 km', flexible: 'Clean air, less rain' },
   },
   {
-    label: 'Fog-free commute, Delhi',
-    value: { mode: 'long_term', city: 'Delhi-NCR', about: 'Early-morning commute by car to Saket',
-      strict: 'Furnished, budget 30k', flexible: 'As little fog as possible' },
+    label: 'Buy in Gurgaon',
+    value: { stay_type: 'buy', city: 'Gurgaon', about: 'Buying a home near a metro station',
+      strict: '2BHK, budget 1 crore', flexible: 'Near a park, less fog' },
   },
 ]
 
@@ -36,7 +36,7 @@ export default function StayForm({ form, onChange, onSubmit, loading }) {
       }}
       className="space-y-4"
     >
-      <ModeToggle value={form.mode} onChange={(mode) => set({ mode })} />
+      <ModeToggle value={form.stay_type} onChange={(stay_type) => set({ stay_type })} />
       <CityPicker value={form.city} onChange={(city) => set({ city })} />
 
       {BOXES.map((b) => (

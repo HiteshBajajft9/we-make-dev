@@ -6,11 +6,12 @@ export const USE_MOCK_API = (env.VITE_USE_MOCK_API ?? 'true').toLowerCase() !== 
 export const API_BASE_URL = (env.VITE_API_BASE_URL ?? 'http://localhost:8787').replace(/\/$/, '')
 
 export const CITIES = [
-  { id: 'Delhi-NCR', label: 'Delhi-NCR', center: [28.55, 77.15] },
-  { id: 'Bangalore', label: 'Bangalore', center: [12.96, 77.64] },
+  { id: 'Gurgaon', label: 'Gurgaon', center: [28.4595, 77.0266] },
+  { id: 'Mumbai', label: 'Mumbai', center: [19.076, 72.8777] },
 ]
 
 export const MODES = [
-  { id: 'short_term', label: '1-Month Winter Stay', hint: 'Live 14-day forecast' },
-  { id: 'long_term', label: 'Long-Term', hint: '3-winter history (Nov–Feb)' },
+  { id: '1_month', label: '1-Month Winter Stay', hint: 'Live forecast' },
+  { id: 'long_term', label: 'Long-Term Rent', hint: '3-winter history (Nov–Feb)' },
+  { id: 'buy', label: 'Buy', hint: 'Sale price + 3-winter history' },
 ]

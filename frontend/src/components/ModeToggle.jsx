@@ -2,7 +2,7 @@ import { MODES } from '../config'
 
 export default function ModeToggle({ value, onChange }) {
   return (
-    <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1" role="radiogroup" aria-label="Stay type">
+    <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-200/70 p-1" role="radiogroup" aria-label="Stay type">
       {MODES.map((m) => {
         const active = value === m.id
         return (

@@ -2,6 +2,15 @@ import { useEffect, useMemo } from 'react'
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
 import { formatINR, scoreTone } from '../lib/format'
 
+function formatListingPrice(result, stayType) {
+  if (result.price_inr == null) return 'Price unavailable'
+  if (stayType === 'buy') {
+    const crores = result.price_inr / 10000000
+    return crores >= 1 ? `₹${crores.toFixed(crores % 1 ? 2 : 0)} crore` : `₹${(result.price_inr / 100000).toFixed(2)} lakh`
+  }
+  return `${formatINR(result.price_inr)}/mo`
+}
+
 function FitBounds({ points, center }) {
   const map = useMap()
   useEffect(() => {
@@ -13,7 +22,7 @@ function FitBounds({ points, center }) {
 }
 
 // CircleMarkers avoid Leaflet's default marker-image issue under Vite and show the score colour.
-export default function MapView({ results, center, selectedId, onSelect }) {
+export default function MapView({ results, center, selectedId, onSelect, stayType }) {
   const points = useMemo(() => results.map((r) => [r.listing.lat, r.listing.lng]), [results])
 
   return (
@@ -36,7 +45,7 @@ export default function MapView({ results, center, selectedId, onSelect }) {
           >
             <Popup>
               <div className="font-semibold">{l.title}</div>
-              <div>{formatINR(r.rent_for_mode_inr)}/mo · Winter score {r.winter_score.total}</div>
+              <div>{formatListingPrice(r, stayType)} · Winter score {r.winter_score.total}</div>
             </Popup>
           </CircleMarker>
         )
