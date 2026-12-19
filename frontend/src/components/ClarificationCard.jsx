@@ -1,9 +1,5 @@
-import { useState } from 'react'
-
 // One round only (API_CONTRACT.md): the next request always returns READY.
-export default function ClarificationCard({ questions, onAnswer, onUseDefaults, loading }) {
-  const [answers, setAnswers] = useState({})
-
+export default function ClarificationCard({ questions, answers, onAnswer, onAnswerChange, onUseDefaults, loading }) {
   return (
     <div className="page-enter rounded-2xl border border-amber-300/80 bg-amber-50/95 p-4 shadow-[0_16px_38px_rgba(120,53,15,0.14)] ring-1 ring-amber-200/50">
       <div className="flex items-start gap-3">
@@ -20,7 +16,7 @@ export default function ClarificationCard({ questions, onAnswer, onUseDefaults, 
           const filled = Object.fromEntries(
             questions.map((q) => [q.id, answers[q.id]?.trim() || q.suggested_default]),
           )
-          onAnswer(filled)
+          onAnswer({ ...answers, ...filled })
         }}
       >
         {questions.map((q) => (
@@ -29,7 +25,7 @@ export default function ClarificationCard({ questions, onAnswer, onUseDefaults, 
             <input
               value={answers[q.id] ?? ''}
               placeholder={q.suggested_default}
-              onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
+              onChange={(e) => onAnswerChange(q.id, e.target.value)}
               className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-3 py-2.5 text-sm focus:border-amber-400 focus:ring-4 focus:ring-amber-100 focus:outline-none"
             />
           </label>

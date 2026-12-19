@@ -13,6 +13,7 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [response, setResponse] = useState(null) // last API response (CLARIFY or READY)
+  const [clarificationAnswers, setClarificationAnswers] = useState({})
   const [searchedMode, setSearchedMode] = useState(form.stay_type)
   const [selectedId, setSelectedId] = useState(null)
   const clarificationRef = useRef(null)
@@ -23,12 +24,14 @@ export default function App() {
     clarificationRef.current?.scrollIntoView({ behavior, block: 'center' })
   }, [response?.status])
 
-  async function run(extra = {}) {
+  async function run(extra = {}, isClarificationContinuation = false) {
+    if (!isClarificationContinuation) setClarificationAnswers({})
     setLoading(true)
     setError(null)
     try {
       const res = await searchFlats({ ...form, clarification_answers: null, use_smart_defaults: false, ...extra })
       setResponse(res)
+      if (res.status === 'READY') setClarificationAnswers({})
       setSearchedMode(form.stay_type)
       setSelectedId(res.results?.[0]?.listing.listing_id ?? null)
     } catch (e) {
@@ -108,9 +111,16 @@ export default function App() {
                 <ClarificationCard
                   key={JSON.stringify(response.questions)}
                   questions={response.questions}
+                  answers={clarificationAnswers}
                   loading={loading}
-                  onAnswer={(answers) => run({ clarification_answers: answers })}
-                  onUseDefaults={() => run({ use_smart_defaults: true })}
+                  onAnswer={(answers) => {
+                    setClarificationAnswers(answers)
+                    run({ clarification_answers: answers }, true)
+                  }}
+                  onAnswerChange={(questionId, value) => {
+                    setClarificationAnswers((previous) => ({ ...previous, [questionId]: value }))
+                  }}
+                  onUseDefaults={() => run({ use_smart_defaults: true }, true)}
                 />
               </div>
             )}
