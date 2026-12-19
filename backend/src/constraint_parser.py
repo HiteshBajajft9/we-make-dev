@@ -66,9 +66,31 @@ def extract_km(text: str) -> float | None:
     return float(m.group(1)) if m else None
 
 
-def _near_locality(text: str) -> str | None:
-    m = re.search(r"\bnear\s+([A-Za-z][A-Za-z0-9 .\-]{2,40}?)(?=,|\.|;|$|\s+and\s|\s+with\s|\s+but\s)", text)
-    return m.group(1).strip() if m else None
+def _near_locality(text: str, allow_bare: bool = False) -> str | None:
+    text = " ".join(str(text or "").split())
+    if not text:
+        return None
+    m = re.search(
+        r"\bnear\s+([A-Za-z][A-Za-z0-9 .\-]{2,40}?)(?=,|\.|;|$|\s+and\s|\s+with\s|\s+but\s)",
+        text,
+        re.IGNORECASE,
+    )
+    if m:
+        return " ".join(m.group(1).split())
+    has_bhk = re.search(r"\b\d+\s*-?\s*bhk\b", text, re.IGNORECASE)
+    has_furnishing = re.search(r"\b(?:unfurnished|semi[- ]?furnished|furnished)\b", text, re.IGNORECASE)
+    has_hospital_proximity = (
+        re.search(r"\bhospital\b", text, re.IGNORECASE)
+        and re.search(r"\b(?:nearby|near|within|close)\b", text, re.IGNORECASE)
+    )
+    if (
+        allow_bare
+        and not (has_bhk or has_furnishing or has_hospital_proximity)
+        and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 .-]*[A-Za-z0-9]", text)
+        and len(text) <= 40
+    ):
+        return text
+    return None
 
 
 def _request_stay_type(req: dict) -> str | None:
@@ -129,7 +151,7 @@ def parse_with_rules(req: dict) -> dict:
         "furnished_required": "furnished" in strict_l and not re.search(r"(un|semi)[- ]?furnished", strict_l),
         "max_hospital_km": hospital_km,
         "health_sensitive": health,
-        "near_locality": _near_locality(about) or _near_locality(strict),
+        "near_locality": _near_locality(about, allow_bare=True) or _near_locality(strict),
         "weights": weights,
         "_hospital_vague": hospital_strict and hospital_km is None,
     }

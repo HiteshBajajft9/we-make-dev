@@ -35,6 +35,114 @@ def test_extract_rupees():
     assert constraint_parser.extract_rupees("2bhk within 3 km") is None
 
 
+@pytest.mark.parametrize(
+    ("about", "strict", "expected"),
+    [
+        ("DLF Phase", "", "DLF Phase"),
+        ("  dLf   Phase 4  ", "", "dLf Phase 4"),
+        ("Powai", "", "Powai"),
+        ("Winter intern near DLF Phase 3, asthmatic", "", "DLF Phase 3"),
+        ("", "near Sector 56, hospital nearby", "Sector 56"),
+        ("2bhk", "", None),
+        ("furnished", "", None),
+        ("hospital nearby", "", None),
+        ("", "hospital nearby", None),
+        ("", "2bhk", None),
+        ("", "furnished", None),
+    ],
+)
+def test_rules_parser_recognizes_localities_only_from_bare_about_or_near_phrases(
+    about, strict, expected
+):
+    parsed = constraint_parser.parse_with_rules({"about": about, "strict": strict})
+
+    assert parsed["constraints"]["near_locality"] == expected
+
+
+@pytest.mark.parametrize(
+    ("preferred", "locality", "expected"),
+    [
+        (" DLF   Phase ", " dlf phase 3, Gurgaon", True),
+        ("Sector 5", "Sector 50, Gurgaon", False),
+        ("sector 5", "  SECTOR   5, Gurgaon", True),
+    ],
+)
+def test_locality_prefix_matching_respects_alphanumeric_boundaries(
+    preferred, locality, expected
+):
+    assert scoring._matches_locality({"locality": locality}, preferred) is expected
+
+
+def test_rank_prioritizes_locality_prefix_then_match_score_and_keeps_hospital_filter(monkeypatch):
+    listings = [
+        {
+            "listing_id": "outside_high",
+            "locality": "Sector 56, Gurgaon",
+            "monthly_rent_inr": 20000,
+            "nearest_hospital_km": 1,
+            "test_match_score": 99,
+        },
+        {
+            "listing_id": "dlf_low",
+            "locality": "DLF Phase 3, Gurgaon",
+            "monthly_rent_inr": 25000,
+            "nearest_hospital_km": 1,
+            "test_match_score": 70,
+        },
+        {
+            "listing_id": "dlf_high",
+            "locality": "  dLf   phase 4, Gurgaon",
+            "monthly_rent_inr": 25000,
+            "nearest_hospital_km": 1,
+            "test_match_score": 80,
+        },
+        {
+            "listing_id": "outside_low",
+            "locality": "Sector 37, Gurgaon",
+            "monthly_rent_inr": 25000,
+            "nearest_hospital_km": 1,
+            "test_match_score": 40,
+        },
+        {
+            "listing_id": "dlf_hospital_too_far",
+            "locality": "DLF Phase 2, Gurgaon",
+            "monthly_rent_inr": 25000,
+            "nearest_hospital_km": 3.1,
+            "test_match_score": 100,
+        },
+        {
+            "listing_id": "within_locality_budget",
+            "locality": "DLF Phase 5, Gurgaon",
+            "monthly_rent_inr": 30001,
+            "nearest_hospital_km": 1,
+            "test_match_score": 100,
+        },
+    ]
+    monkeypatch.setattr(
+        scoring,
+        "match_score",
+        lambda listing, ws, constraints, stay_type: listing["test_match_score"],
+    )
+
+    results = scoring.rank(
+        listings,
+        {
+            "near_locality": "  DLF   phase ",
+            "max_rent_inr": 30000,
+            "max_hospital_km": 3,
+        },
+        "long_term",
+    )
+
+    assert [r["listing"]["listing_id"] for r in results] == [
+        "dlf_high",
+        "dlf_low",
+        "outside_high",
+        "outside_low",
+    ]
+    assert [r["match_score"] for r in results] == [80, 70, 99, 40]
+
+
 def test_vague_hospital_asks_one_question():
     status, body = post(BASE)
     assert status == 200 and body["status"] == "CLARIFY"

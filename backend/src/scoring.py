@@ -92,6 +92,21 @@ def match_score(listing: dict, ws: dict, c: dict, stay_type: str) -> int:
     return _clamp(score)
 
 
+def _matches_locality(listing: dict, preferred_locality) -> bool:
+    if not isinstance(preferred_locality, str):
+        return False
+    preferred = " ".join(preferred_locality.casefold().split())
+    if not preferred:
+        return False
+    locality = listing.get("locality")
+    if not isinstance(locality, str):
+        return False
+    primary_locality = " ".join(locality.split(",", 1)[0].casefold().split())
+    if not primary_locality.startswith(preferred):
+        return False
+    return len(primary_locality) == len(preferred) or not primary_locality[len(preferred)].isalnum()
+
+
 def rank(listings: list[dict], constraints: dict, stay_type: str, limit: int = 10) -> list[dict]:
     out = []
     for listing in listings:
@@ -105,5 +120,9 @@ def rank(listings: list[dict], constraints: dict, stay_type: str, limit: int = 1
             "match_score": match_score(listing, ws, constraints, stay_type),
             "tradeoff_summary": "",
         })
-    out.sort(key=lambda r: r["match_score"], reverse=True)
+    preferred_locality = constraints.get("near_locality")
+    out.sort(key=lambda r: (
+        not _matches_locality(r["listing"], preferred_locality),
+        -r["match_score"],
+    ))
     return out[:limit]

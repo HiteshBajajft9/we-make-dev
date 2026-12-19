@@ -1,4 +1,4 @@
-import { formatPrice, getPoiEntries, scoreTone } from '../lib/format'
+import { formatPrice, formatWinterBasis, getPoiEntries, scoreTone } from '../lib/format'
 
 function Bar({ label, value }) {
   const tone = scoreTone(value)
@@ -18,6 +18,8 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
   const ws = result?.winter_score || { total: 50, aqi: 50, fog: 50, rain: 50 }
   const tone = scoreTone(ws.total)
   const poiEntries = getPoiEntries(l)
+  const winterBasis = formatWinterBasis(ws.basis)
+  const matchScore = Number(result?.match_score)
 
   return (
     <button
@@ -48,10 +50,10 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
             <div className={`text-lg leading-tight font-bold tabular-nums ${tone.text}`}>{ws.total}</div>
             <div className={`text-[10px] font-medium uppercase ${tone.text}`}>Winter</div>
           </div>
-          {result.match_score != null && (
+          {result?.match_score != null && Number.isFinite(matchScore) && (
             <div className="rounded-lg border border-sky-100 bg-sky-50 px-2 py-1 text-right">
               <span className="block text-[9px] font-bold tracking-wide text-sky-700 uppercase">Match</span>
-              <span className="text-sm leading-none font-bold tabular-nums text-sky-950">{result.match_score}</span>
+              <span className="text-sm leading-none font-bold tabular-nums text-sky-950">{Math.round(matchScore)}%</span>
             </div>
           )}
         </div>
@@ -63,9 +65,9 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
         <Bar label="Rain" value={ws.rain} />
       </div>
 
-      {ws.basis && (
+      {winterBasis && (
         <div className="mt-2 text-[10px] font-medium tracking-wide text-slate-400 uppercase">
-          Winter data · {ws.basis.replaceAll('_', ' ')}
+          Winter data · {winterBasis}
         </div>
       )}
 

@@ -12,6 +12,12 @@ export function formatPrice(priceInr, stayType) {
   return `${formatINR(priceInr)}/mo`
 }
 
+export function formatWinterBasis(basis) {
+  if (basis === 'live_forecast') return 'Live forecast + last 30 days'
+  if (basis === 'historical_3yr') return '3-year winter history'
+  return null
+}
+
 export function getPoiEntries(listing) {
   const nearbyPois = listing?.nearby_pois || {}
   return ['hospital', 'station', 'park'].flatMap((type) => {
