@@ -49,11 +49,6 @@ textarea {
   50% { transform: translate3d(18px, -10px, 0) scale(1.05); }
 }
 
-@keyframes float-snow {
-  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.45; }
-  50% { transform: translate3d(7px, -14px, 0); opacity: 0.9; }
-}
-
 .page-enter {
   animation: page-enter 520ms ease-out both;
 }
@@ -62,13 +57,29 @@ textarea {
   animation: glow-drift 12s ease-in-out infinite;
 }
 
-.winter-particle {
-  animation: float-snow 7s ease-in-out infinite;
+.winter-sky {
+  background:
+    radial-gradient(ellipse at 15% 34%, rgba(190, 225, 255, 0.2), transparent 38%),
+    linear-gradient(180deg, rgba(116, 178, 236, 0.16) 0%, rgba(190, 222, 250, 0.13) 37%, rgba(234, 246, 255, 0.62) 72%, rgba(242, 249, 255, 0.86) 100%);
 }
 
-.winter-particle:nth-child(2) { animation-delay: -2.1s; }
-.winter-particle:nth-child(3) { animation-delay: -4.3s; }
-.winter-particle:nth-child(4) { animation-delay: -1.4s; }
+.winter-flake {
+  position: absolute;
+  top: var(--flake-top);
+  left: var(--flake-left);
+  width: var(--flake-size);
+  height: var(--flake-size);
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+  animation: winter-fall var(--flake-duration) linear var(--flake-delay) infinite;
+}
+
+@keyframes winter-fall {
+  0% { transform: translate3d(0, -8vh, 0); opacity: 0; }
+  12%, 82% { opacity: var(--flake-opacity); }
+  100% { transform: translate3d(22px, 100vh, 0); opacity: 0; }
+}
 
 .score-bar-fill {
   transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -148,5 +159,16 @@ textarea {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .winter-flake {
+    animation: none !important;
+    opacity: var(--flake-opacity);
+  }
+}
+
+@media (max-width: 639px) {
+  .winter-flake:nth-child(even) {
+    display: none;
   }
 }

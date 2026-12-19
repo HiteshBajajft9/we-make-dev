@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { searchFlats } from './api/client'
 import ClarificationCard from './components/ClarificationCard'
+import WinterBackdrop from './components/WinterBackdrop'
 import MapView from './components/MapView'
 import ResultsList from './components/ResultsList'
 import StayForm from './components/StayForm'
@@ -80,17 +81,14 @@ export default function App() {
   const results = response?.status === 'READY' ? response.results : []
 
   return (
-    <div className="page-enter relative min-h-screen overflow-hidden">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[760px] overflow-hidden bg-[linear-gradient(135deg,#071b33_0%,#0c3151_48%,#125778_100%)] lg:h-[620px]">
+    <div className="page-enter relative isolate min-h-screen overflow-hidden">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[760px] overflow-hidden bg-[linear-gradient(135deg,#071b33_0%,#0c3151_48%,#125778_100%)] lg:h-[620px]">
         <div className="hero-glow absolute -top-28 right-[-6rem] h-80 w-80 rounded-full bg-cyan-300/25 blur-3xl" />
         <div className="hero-glow absolute top-32 left-[38%] h-52 w-52 rounded-full bg-sky-400/15 blur-3xl [animation-delay:-6s]" />
-        <div className="winter-particle absolute top-20 left-[12%] h-1 w-1 rounded-full bg-white/70" />
-        <div className="winter-particle absolute top-28 left-[72%] h-1.5 w-1.5 rounded-full bg-cyan-100/80" />
-        <div className="winter-particle absolute top-48 left-[88%] h-1 w-1 rounded-full bg-white/60" />
-        <div className="winter-particle absolute top-36 right-[28%] h-1 w-1 rounded-full bg-sky-100/70" />
       </div>
+      <WinterBackdrop />
 
-      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
         <header className="mb-4 flex items-center justify-between sm:mb-5">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-xl text-cyan-100 shadow-lg shadow-sky-950/20 backdrop-blur">❄</div>
