@@ -80,9 +80,23 @@ export default function StayForm({ form, onChange, onSubmit, loading }) {
       <button
         type="submit"
         disabled={loading}
+        aria-busy={loading}
         className="col-span-full w-full rounded-xl bg-[linear-gradient(135deg,#075985,#0e7490)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(14,116,144,0.25)] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(14,116,144,0.32)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {loading ? 'Thinking…' : 'Find winter-ready flats'}
+        {loading ? (
+          <span role="status" aria-live="polite" className="inline-flex items-center justify-center gap-2">
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin motion-reduce:animate-none"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity="0.25" strokeWidth="4" />
+              <path d="M4 12a8 8 0 0 1 8-8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+            Thinking…
+          </span>
+        ) : 'Find winter-ready flats'}
       </button>
     </form>
   )

@@ -10,6 +10,7 @@ export default function ClarificationCard({ questions, answers, onAnswer, onAnsw
         </div>
       </div>
       <form
+        aria-busy={loading}
         className="mt-3 space-y-3"
         onSubmit={(e) => {
           e.preventDefault()
@@ -30,6 +31,20 @@ export default function ClarificationCard({ questions, answers, onAnswer, onAnsw
             />
           </label>
         ))}
+        {loading && (
+          <div role="status" aria-live="polite" className="flex items-center justify-center gap-2 text-sm font-medium text-amber-800">
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin motion-reduce:animate-none"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity="0.25" strokeWidth="4" />
+              <path d="M4 12a8 8 0 0 1 8-8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+            <span>Updating your shortlist…</span>
+          </div>
+        )}
         <div className="flex gap-2">
           <button
             type="submit"
