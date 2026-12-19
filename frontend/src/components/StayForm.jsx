@@ -10,12 +10,12 @@ const EXAMPLES = [
   {
     label: 'Family moving to Mumbai',
     value: { stay_type: 'long_term', city: 'Mumbai', about: 'Family with a toddler, working near Andheri',
-      strict: '2BHK, under ₹35k, hospital within 2 km', flexible: 'Clean air, less rain' },
+      strict: '2BHK, under ₹35k, hospital within 2 km', flexible: 'Less rain' },
   },
   {
     label: 'Buy in Gurgaon',
-    value: { stay_type: 'buy', city: 'Gurgaon', about: 'Buying a home near a metro station',
-      strict: '2BHK, budget 1 crore', flexible: 'Near a park, less fog' },
+    value: { stay_type: 'buy', city: 'Gurgaon', about: 'Buying a home near DLF Phase 3',
+      strict: '2BHK, budget 1 crore', flexible: 'Less fog' },
   },
 ]
 
