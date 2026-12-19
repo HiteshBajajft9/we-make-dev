@@ -73,7 +73,7 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
             <span className="font-bold tracking-wide text-sky-800 uppercase">#{rank}</span>
             <span className="text-slate-500">{l.locality}</span>
           </div>
-          <div className="truncate text-base font-semibold tracking-tight text-slate-900">{l.title}</div>
+          <div className="line-clamp-2 text-base font-semibold tracking-tight text-slate-900 sm:line-clamp-none sm:truncate">{l.title}</div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <div className={`min-w-14 rounded-2xl px-3 py-2.5 text-center shadow-sm ring-1 ring-black/[0.03] ${tone.bg}`}>
@@ -132,7 +132,7 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
                 <span className="text-sky-700"><PoiIcon type={poi.type} /></span>
                 {poi.label}
               </div>
-              <div className="mt-1 truncate text-xs font-semibold text-slate-800">{poi.name}</div>
+              <div className="mt-1 line-clamp-2 text-xs font-semibold text-slate-800 sm:line-clamp-none sm:truncate">{poi.name}</div>
               <div className="mt-0.5 text-[11px] tabular-nums text-slate-500">{poi.distance} km</div>
             </div>
           ))}

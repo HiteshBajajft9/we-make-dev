@@ -164,7 +164,7 @@ export default function App() {
         </section>
 
         <main className="grid min-w-0 content-start gap-4 lg:h-[calc(100vh-22rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-5">
-          <section className="order-1 min-h-0 min-w-0 max-h-[65vh] overflow-y-auto rounded-2xl pr-1 lg:order-1 lg:h-full lg:max-h-none">
+          <section className="order-1 min-h-0 min-w-0 max-h-none overflow-visible rounded-2xl pr-1 lg:order-1 lg:h-full lg:max-h-none lg:overflow-y-auto">
             {response?.status === 'READY' ? (
               <ResultsList
                 results={results}
