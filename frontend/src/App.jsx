@@ -8,6 +8,40 @@ import { CITIES, USE_MOCK_API } from './config'
 
 const EMPTY_FORM = { stay_type: '1_month', city: 'Gurgaon', about: '', strict: '', flexible: '' }
 
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function validateSearchResponse(res) {
+  if (!isRecord(res)) throw new Error('Search returned an invalid response.')
+
+  if (res.status === 'READY') {
+    const validNotes = res.notes == null ||
+      (Array.isArray(res.notes) && res.notes.every((note) => typeof note === 'string'))
+    const validResults = Array.isArray(res.results) && res.results.every((result) =>
+      isRecord(result) &&
+      isRecord(result.listing) &&
+      typeof result.listing.listing_id === 'string' &&
+      result.listing.listing_id.trim() !== '',
+    )
+    if (!validNotes || !validResults) throw new Error('Search returned malformed results.')
+    return
+  }
+
+  if (res.status === 'CLARIFY') {
+    const validQuestions = Array.isArray(res.questions) && res.questions.every((question) =>
+      isRecord(question) &&
+      typeof question.id === 'string' &&
+      typeof question.question === 'string' &&
+      (question.suggested_default == null || typeof question.suggested_default === 'string'),
+    )
+    if (!validQuestions) throw new Error('Search returned malformed clarification questions.')
+    return
+  }
+
+  throw new Error('Search returned an unexpected response status.')
+}
+
 export default function App() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [loading, setLoading] = useState(false)
@@ -30,10 +64,11 @@ export default function App() {
     setError(null)
     try {
       const res = await searchFlats({ ...form, clarification_answers: null, use_smart_defaults: false, ...extra })
+      validateSearchResponse(res)
       setResponse(res)
       if (res.status === 'READY') setClarificationAnswers({})
       setSearchedMode(form.stay_type)
-      setSelectedId(res.results?.[0]?.listing.listing_id ?? null)
+      setSelectedId(res.results?.[0]?.listing?.listing_id ?? null)
     } catch (e) {
       setError(e.message)
     } finally {
