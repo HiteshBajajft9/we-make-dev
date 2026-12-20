@@ -5,7 +5,9 @@ Python Lambda behind API Gateway (HTTP API), deployed with AWS SAM. Contract: [`
 ```
 src/
   handler.py            Lambda entry: GET /health, POST /search, CORS
-  constraint_parser.py  free text -> constraints; CLARIFY (max 1 round) vs READY
+  constraint_parser.py  free text -> constraints; never asks back
+  areas.py, areas.json  named areas ("near Cyber City") and distances to them
+  places.py             hospital / station / park wishes: must-have distances + scores
   prompts.py            Bedrock prompts + JSON schemas (structured outputs)
   llm.py                Claude on Amazon Bedrock (Anthropic SDK), Gemini API as fallback
   scoring.py            strict filters + winter/match scores
@@ -26,7 +28,7 @@ pip install -r requirements-dev.txt
 pytest -q
 python src/local_server.py          # http://localhost:8787
 curl -s localhost:8787/search -H 'content-type: application/json' \
-  -d '{"mode":"short_term","city":"Delhi-NCR","about":"asthmatic intern","strict":"under 20k, hospital nearby","flexible":"","use_smart_defaults":true}'
+  -d '{"stay_type":"1_month","city":"Gurgaon","about":"asthmatic intern","strict":"under 20k, hospital nearby","flexible":""}'
 ```
 
 Switches (env vars, see `.env.example` and `src/config.py`):

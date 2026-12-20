@@ -3,9 +3,8 @@ import { mockSearch } from '../mocks/mockApi'
 
 /**
  * POST /search — see API_CONTRACT.md.
- * @param {{stay_type:string, city:string, about:string, strict:string, flexible:string,
- *          clarification_answers?:Record<string,string>|null, use_smart_defaults?:boolean}} request
- * @returns {Promise<{status:'CLARIFY'|'READY', questions?:Array, constraints:Object, results?:Array, notes?:string[]}>}
+ * @param {{stay_type:string, city:string, about:string, strict:string}} request
+ * @returns {Promise<{status:'READY', constraints:Object, results:Array, notes?:string[]}>}
  */
 export async function searchFlats(request) {
   if (USE_MOCK_API) return mockSearch(request)

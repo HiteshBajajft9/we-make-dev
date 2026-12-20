@@ -1,33 +1,36 @@
-"""Free text -> constraints, with a max-1-round clarification loop (CLARIFY vs READY).
+"""Free text -> constraints. Never asks the user anything back: whatever is not mentioned
+is simply not filtered on (no budget = every price).
 
 Two engines with the same output shape:
   * parse_with_rules  - regex/keyword parser, no network. Local dev + fallback.
-  * parse_with_llm    - Bedrock or Gemini (see llm.py), then checked against the text so the
-                        same request always gets the same questions and must-haves.
+  * parse_with_llm    - Bedrock or Gemini (see llm.py), then checked against the text so
+                        it can't add a budget or must-haves nobody asked for.
 """
 from __future__ import annotations
 
 import logging
 import re
 
+import areas
 import config
+import places
 from prompts import PARSER_SCHEMA, PARSER_SYSTEM
 
 log = logging.getLogger(__name__)
 
-SMART_DEFAULTS = {"max_rent_inr": 25000, "max_hospital_km": 3.0}
-QUESTIONS = {
-    "max_rent_inr": {"id": "max_rent_inr", "question": "What's your maximum monthly rent?",
-                     "suggested_default": "₹25,000"},
-    "buy_budget": {"id": "max_rent_inr", "question": "What's your maximum purchase budget?",
-                   "suggested_default": "e.g. ₹50 lakh"},
-    "max_hospital_km": {"id": "max_hospital_km", "question": "How close should the nearest hospital be?",
-                        "suggested_default": "3 km"},
-}
 HEALTH_WORDS = ("asthma", "asthmatic", "breath", "lung", "copd", "allerg", "elderly", "senior",
                 "infant", "baby", "newborn", "pregnan", "heart")
 FOG_WORDS = ("fog", "visibility", "commute", "flight", "drive")
-RAIN_WORDS = ("rain", "dry", "damp")
+RAIN_PATTERN = r"\brain|\bdry\b|\bdamp"  # not "train" or "laundry"
+# Weather or health wishes, by the part of the winter score they are about. Any of them makes the
+# winter score one of the things the user asked for; "weather" alone means all three.
+WEATHER_PATTERNS = {
+    "air": (r"\bsmog|\bpollut|\baqi\b|\bpm ?2\.5|\bair quality|\b(?:clean|fresh|good|better)(?:er)? air|\bdust"
+            r"|\bweather|\brespirat|\bbronchi|\bsinus|" + "|".join(HEALTH_WORDS)),
+    "fog": r"\bfog|\bsmog|\bvisibility|\bweather",
+    "rain": RAIN_PATTERN + r"|\bweather",
+}
+DONT_CARE = r"(?:don'?t|doesn'?t|not) (?:care|matter|mind|important|an? (?:issue|problem))"
 
 
 def _to_rupees(num: str, unit: str | None) -> int | None:
@@ -62,74 +65,22 @@ def extract_rupees(text: str) -> int | None:
     return None
 
 
-def extract_km(text: str) -> float | None:
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(?:km|kms|kilomet)", text.lower())
-    return float(m.group(1)) if m else None
+def _boxes(req: dict) -> tuple[str, str]:
+    """(about, strict). The site has two boxes; "flexible" from older clients is extra "about" text."""
+    about = ", ".join(str(req[box]) for box in ("about", "flexible") if req.get(box))
+    return about, str(req.get("strict") or "")
 
 
-def _near_locality(text: str, allow_bare: bool = False) -> str | None:
-    text = " ".join(str(text or "").split())
-    if not text:
-        return None
-    m = re.search(
-        r"\bnear\s+([A-Za-z][A-Za-z0-9 .\-]{2,40}?)(?=,|\.|;|$|\s+and\s|\s+with\s|\s+but\s)",
-        text,
-        re.IGNORECASE,
-    )
-    if m:
-        return " ".join(m.group(1).split())
-    has_bhk = re.search(r"\b\d+\s*-?\s*bhk\b", text, re.IGNORECASE)
-    has_furnishing = re.search(r"\b(?:unfurnished|semi[- ]?furnished|furnished)\b", text, re.IGNORECASE)
-    has_hospital_proximity = (
-        re.search(r"\bhospital\b", text, re.IGNORECASE)
-        and re.search(r"\b(?:nearby|near|within|close)\b", text, re.IGNORECASE)
-    )
-    if (
-        allow_bare
-        and not (has_bhk or has_furnishing or has_hospital_proximity)
-        and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 .-]*[A-Za-z0-9]", text)
-        and len(text) <= 40
-    ):
-        return text
-    return None
-
-
-def _request_stay_type(req: dict) -> str | None:
-    stay_type = req.get("stay_type")
-    if stay_type is None:
-        mode = req.get("mode")
-        return "1_month" if mode == "short_term" else mode
-    return stay_type
-
-
-def _apply_answers(
-    constraints: dict, answers: dict | None, use_defaults: bool, stay_type: str | None
-) -> dict:
-    answers = answers or {}
-    if constraints.get("max_rent_inr") is None:
-        amount = extract_rupees(f"budget {answers.get('max_rent_inr', '')}")
-        if amount is not None:
-            constraints["max_rent_inr"] = amount
-        elif stay_type != "buy" and (use_defaults or "max_rent_inr" in answers):
-            constraints["max_rent_inr"] = SMART_DEFAULTS["max_rent_inr"]
-        else:
-            constraints["max_rent_inr"] = None
-    if constraints.get("_hospital_vague") or "max_hospital_km" in answers:
-        km = extract_km(str(answers.get("max_hospital_km", ""))) or _first_number(answers.get("max_hospital_km"))
-        constraints["max_hospital_km"] = km or SMART_DEFAULTS["max_hospital_km"]
-    constraints.pop("_hospital_vague", None)
-    return constraints
-
-
-def _first_number(value) -> float | None:
-    m = re.search(r"\d+(?:\.\d+)?", str(value or ""))
-    return float(m.group(0)) if m else None
+def _near_phrase(text: str) -> str | None:
+    """What follows "near", for naming a place we don't have on the map."""
+    m = re.search(r"(?<!not )(?<!n't )\bnear(?: to)?\s+([A-Za-z][A-Za-z0-9 .'\-]{2,40}?)"
+                  r"(?=,|\.|;|$|\s+(?:and|with|but|for|under|within|because|to|in|below)\b)", " ".join(text.split()), re.IGNORECASE)
+    return m.group(1).strip() if m else None
 
 
 def parse_with_rules(req: dict) -> dict:
-    about, strict, flexible = req.get("about", ""), req.get("strict", ""), req.get("flexible", "")
-    everything = f"{about} {strict} {flexible}".lower()
-    strict_l = strict.lower()
+    about, strict = _boxes(req)
+    everything = f"{about}, {strict}".lower()
 
     health = any(w in everything for w in HEALTH_WORDS)
     weights = {"aqi": 0.5, "fog": 0.3, "rain": 0.2}
@@ -137,86 +88,101 @@ def parse_with_rules(req: dict) -> dict:
         weights = {"aqi": 0.7, "fog": 0.2, "rain": 0.1}
     if any(w in everything for w in FOG_WORDS):
         weights["fog"] += 0.1
-    if any(w in everything for w in RAIN_WORDS):
+    if re.search(RAIN_PATTERN, everything):
         weights["rain"] += 0.1
     total = sum(weights.values())
     weights = {k: round(v / total, 2) for k, v in weights.items()}
 
-    bhk = re.search(r"(\d)\s*-?\s*bhk", strict_l)
-    hospital_strict = "hospital" in strict_l
-    hospital_km = extract_km(strict) if hospital_strict else None
+    bhk = re.search(r"(\d)\s*-?\s*bhk", everything)
 
-    constraints = {
+    return _apply_places(req, {
         "max_rent_inr": extract_rupees(strict) or extract_rupees(about),
         "min_bhk": int(bhk.group(1)) if bhk else None,
-        "furnished_required": "furnished" in strict_l and not re.search(r"(un|semi)[- ]?furnished", strict_l),
-        "max_hospital_km": hospital_km,
+        "furnished_required": "furnished" in everything and not re.search(r"(un|semi)[- ]?furnished", everything),
         "health_sensitive": health,
-        "near_locality": _near_locality(about, allow_bare=True) or _near_locality(strict),
+        "near_locality": _near_phrase(strict) or _near_phrase(about),
         "weights": weights,
-        "_hospital_vague": hospital_strict and hospital_km is None,
-    }
-
-    return _finish(req, constraints, _questions_for(req, constraints))
+    })
 
 
-def _questions_for(req: dict, constraints: dict) -> list[dict]:
-    questions = []
-    if constraints["max_rent_inr"] is None:
-        questions.append(
-            QUESTIONS["buy_budget"] if _request_stay_type(req) == "buy"
-            else QUESTIONS["max_rent_inr"]
-        )
-    if constraints["_hospital_vague"]:
-        questions.append(QUESTIONS["max_hospital_km"])
-    return questions
+def _mentions_money(text: str) -> bool:
+    text = re.sub(r"\d+(?:\.\d+)?\s*-?\s*(?:kms?|kilomet\w*|met(?:er|re)s?|m|min\w*|bhk|bed\w*|rooms?)\b", " ", text)
+    return bool(re.search(
+        r"₹|\brs\b|\binr\b|rupee|hundred|thousand|lakh|\blac\b|crore|\d\s*(?:k|l|lac|cr)\b|\d[\d,]{3,}"
+        r"|(?:under|below|budget|max\w*|up ?to|within|less than|<)\D{0,12}\d", text))
+
+
+def _apply_places(req: dict, constraints: dict) -> dict:
+    """Work out what counts as mentioned in the match score, and the strict box's distances."""
+    about, strict = _boxes(req)
+    city = req.get("city") or ""
+    hint = constraints.get("near_locality")
+    constraints.update(near_locality=None, max_area_km=None, unknown_area=None)
+
+    in_strict, in_about = areas.find(city, strict), areas.find(city, about)
+    if in_strict:
+        name, start, end = in_strict
+        constraints["near_locality"] = name
+        constraints["max_area_km"] = _strict_area_km(strict, start, end)
+        strict = areas.without(strict, start, end)
+    if in_about:
+        name, start, end = in_about
+        constraints["near_locality"] = constraints["near_locality"] or name
+        about = areas.without(about, start, end)
+    if not constraints["near_locality"] and (hint := _clean_locality(hint)):
+        found = areas.lookup(city, hint)
+        constraints["near_locality" if found else "unknown_area"] = found[0] if found else hint
+
+    must = places.must_have_km(strict)
+    for place, nearby_km in places.NEARBY_KM.items():
+        constraints[f"max_{place}_km"] = (must[place] or nearby_km) if place in must else None
+    constraints["wanted_places"] = places.wanted(about, strict)
+    constraints["weather_mentioned"] = _weather_mentioned(f"{about}, {strict}")
+    return constraints
+
+
+def _strict_area_km(strict: str, start: int, end: int) -> float:
+    """"within 3 km of Andheri" -> 3; a distance that belongs to a hospital etc. isn't the area's."""
+    before = re.split(r"[,;\n]|\band\b|\bbut\b", strict[:start].lower())[-1]
+    after = re.split(r"[,;\n]|\band\b|\bbut\b", strict[end:].lower())[0]
+    clause = re.sub(places._STATION_WORDS, " ", before + " | " + after)
+    if places._places_in(clause):
+        return areas.NEARBY_KM
+    return (places._distances_in(clause) or [areas.NEARBY_KM])[0]
+
+
+def _weather_mentioned(text: str) -> list[str]:
+    phrases = [p for p in re.split(r",|;|\n|\bbut\b", text.lower().replace("’", "'")) if not re.search(DONT_CARE, p)]
+    return [part for part, pattern in WEATHER_PATTERNS.items() if any(re.search(pattern, p) for p in phrases)]
+
+
+def _clean_locality(locality) -> str | None:
+    """Drop phrases that are a kind of place ("a park", "the metro station"), not an area."""
+    if not isinstance(locality, str):
+        return None
+    name = re.sub(r"^(?:to |a |an |the )+", "", locality.strip(), flags=re.IGNORECASE)
+    return None if not name or places._places_in(name.lower()) else name
 
 
 def _drop_invented_constraints(req: dict, constraints: dict) -> None:
-    """LLMs sometimes add must-haves nobody asked for; keep only what the text mentions."""
-    strict = str(req.get("strict") or "").lower()
-    text = f"{req.get('about') or ''} {strict}".lower()
+    """LLMs sometimes add limits nobody asked for; keep only what the text mentions."""
+    text = ", ".join(_boxes(req)).lower()
+    if not _mentions_money(text):
+        constraints["max_rent_inr"] = None
     if "furnish" not in text:
         constraints["furnished_required"] = False
     if not re.search(r"bhk|\bbed|\brooms?\b", text):
         constraints["min_bhk"] = None
-    if not re.search(r"hospital|clinic|medical", text):
-        constraints["max_hospital_km"] = None
-    has_distance = re.search(r"\bkms?\b|\dkm|kilomet|met(?:er|re)|minute|\bmins?\b|\bwalk", strict)
-    constraints["_hospital_vague"] = "hospital" in strict and (
-        not has_distance or constraints["max_hospital_km"] is None
-    )
-    if constraints["_hospital_vague"]:
-        constraints["max_hospital_km"] = None  # ask, or use the answer / smart default
 
 
 def parse_with_llm(req: dict) -> dict:
     import llm
 
-    answers = req.get("clarification_answers")
-    allow_questions = not (answers is not None or req.get("use_smart_defaults"))
-    payload = {k: req.get(k) for k in ("mode", "stay_type", "city", "about", "strict", "flexible")}
-    payload["allow_questions"] = allow_questions
-    if answers is not None:
-        payload["clarification_answers"] = answers
-    out = llm.call_json(PARSER_SYSTEM, payload, PARSER_SCHEMA, max_tokens=600)
-    constraints = out["constraints"]
+    about, strict = _boxes(req)
+    payload = {"stay_type": req.get("stay_type"), "city": req.get("city"), "about": about, "strict": strict}
+    constraints = llm.call_json(PARSER_SYSTEM, payload, PARSER_SCHEMA, max_tokens=600)
     _drop_invented_constraints(req, constraints)
-    return _finish(req, constraints, _questions_for(req, constraints))
-
-
-def _finish(req: dict, constraints: dict, questions: list[dict]) -> dict:
-    answered = req.get("clarification_answers") is not None or bool(req.get("use_smart_defaults"))
-    if questions and not answered:
-        public = {k: v for k, v in constraints.items() if not k.startswith("_")}
-        return {"status": "CLARIFY", "questions": questions, "constraints": public}
-    constraints = _apply_answers(
-        constraints,
-        req.get("clarification_answers"),
-        bool(req.get("use_smart_defaults")),
-        _request_stay_type(req),
-    )
-    return {"status": "READY", "constraints": constraints}
+    return _apply_places(req, constraints)
 
 
 def parse(req: dict) -> dict:

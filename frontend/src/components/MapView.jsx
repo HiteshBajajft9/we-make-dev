@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
-import { formatPrice, getPoiEntries, scoreTone } from '../lib/format'
+import { CircleMarker, MapContainer, TileLayer, useMap } from 'react-leaflet'
+import { scoreTone } from '../lib/format'
 
 const SATELLITE_ATTRIBUTION = 'Imagery tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community; roads, place names, and boundaries &copy; Esri, HERE, Garmin, OpenStreetMap contributors, and the GIS user community'
 
@@ -35,7 +35,7 @@ function FitBounds({ points, center }) {
 }
 
 // CircleMarkers avoid Leaflet's default marker-image issue under Vite and show the score colour.
-export default function MapView({ results, center, selectedId, onSelect, stayType }) {
+export default function MapView({ results, center, selectedId, onSelect }) {
   const [layerKey, setLayerKey] = useState('default')
   const validResults = useMemo(() => results.filter((r) => {
     const lat = r.listing?.lat
@@ -94,7 +94,6 @@ export default function MapView({ results, center, selectedId, onSelect, stayTyp
       {validResults.map((r) => {
         const l = r.listing
         const selected = l.listing_id === selectedId
-        const poiEntries = getPoiEntries(l)
         const winterScore = r.winter_score?.total ?? 50
         return (
           <CircleMarker
@@ -103,21 +102,7 @@ export default function MapView({ results, center, selectedId, onSelect, stayTyp
             radius={selected ? 13 : 9}
             pathOptions={{ color: selected ? '#0c4a6e' : '#fff', weight: 2, fillColor: scoreTone(winterScore).hex, fillOpacity: 0.9 }}
             eventHandlers={{ click: () => onSelect(l.listing_id) }}
-          >
-            <Popup>
-              <div className="font-semibold text-slate-900">{l.title}</div>
-              <div className="mt-0.5 text-xs font-medium text-slate-600">{formatPrice(r.price_inr, stayType)} · Winter score {r.winter_score?.total ?? 'N/A'}</div>
-              {poiEntries.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {poiEntries.map((poi) => (
-                    <span key={poi.type} className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-600">
-                      {poi.label}: {poi.name}{poi.distance == null ? '' : ` · ${poi.distance} km`}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </Popup>
-          </CircleMarker>
+          />
         )
       })}
     </MapContainer>

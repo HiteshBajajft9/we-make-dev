@@ -27,8 +27,9 @@ Put the raw files in `data/raw/` (gitignored, never pushed):
 | 3 | `scripts/03_enrich_winter_historical.py` | `03_historical.json` | Open-Meteo Air Quality + Historical Forecast |
 | 4 | `scripts/04_enrich_winter_live.py` | `04_live.json` | Open-Meteo Air Quality + Forecast (re-run to refresh) |
 | 5 | `scripts/05_assemble.py` | **`enriched_listings.json`** (committed) | none, validates the contract |
-| 6 | `scripts/seed_dynamodb.py --dry-run` | preview only | none |
-| 7 | `scripts/seed_dynamodb.py [--create-table]` | DynamoDB `WinterListings` | AWS (your own `aws configure` profile) |
+| 6 | `scripts/06_build_areas.py` | `backend/src/areas.json` (named areas, committed) | Overpass: 1 POST per city |
+| 7 | `scripts/seed_dynamodb.py --dry-run` | preview only | none |
+| 8 | `scripts/seed_dynamodb.py [--create-table]` | DynamoDB `WinterListings` | AWS (your own `aws configure` profile) |
 
 * Every API response is cached in `data/cache/` (gitignored). Re-runs are free; live data is cached per day.
 * Step 1 uses a fixed random seed, so everyone gets the same 100 listings.

@@ -4,11 +4,13 @@
 import listings from './listings.json'
 
 const DELAY_MS = 600
-const SMART_DEFAULTS = { max_rent_inr: 25000, max_hospital_km: 3 }
-const QUESTIONS = {
-  max_rent_inr: { id: 'max_rent_inr', question: "What's your maximum monthly rent?", suggested_default: '₹25,000' },
-  max_hospital_km: { id: 'max_hospital_km', question: 'How close should the nearest hospital be?', suggested_default: '3 km' },
+// Simplified version of backend/src/places.py.
+const PLACES = {
+  hospital: { words: /\bhospitals?\b|\bclinics?\b/, nearbyKm: 3, label: 'a hospital' },
+  station: { words: /\bmetro\b|\bstations?\b|\btrains?\b/, nearbyKm: 3, label: 'a metro/train station' },
+  park: { words: /\bparks?\b|\bgardens?\b/, nearbyKm: 1, label: 'a park' },
 }
+const placeKm = (l, place) => l.nearby_pois?.[place]?.nearest_km ?? null
 const HEALTH = ['asthma', 'asthmatic', 'breath', 'lung', 'allerg', 'elderly', 'senior', 'infant', 'baby', 'pregnan', 'heart']
 
 const clamp = (x) => Math.round(Math.max(0, Math.min(100, x)))
@@ -32,40 +34,60 @@ function extractRupees(text) {
   return null
 }
 
-const extractKm = (text) => {
-  const m = String(text ?? '').toLowerCase().match(/(\d+(?:\.\d+)?)\s*(?:km|kms)?/)
-  return m ? parseFloat(m[1]) : null
+// The mock only knows the areas of our own listings; the backend has a full list (areas.json).
+const areaName = (l) => l.locality.split(',')[0].trim()
+
+function kmFrom(l, name) {
+  const at = name && listings.find((other) => areaName(other) === name)
+  if (!at) return null
+  const rad = Math.PI / 180
+  const x = (l.lng - at.lng) * Math.cos(at.lat * rad)
+  return Math.round(Math.hypot(x, l.lat - at.lat) * rad * 6371 * 10) / 10
 }
 
-function parse(req, stayType) {
-  const { about = '', strict = '', flexible = '' } = req
-  const all = `${about} ${strict} ${flexible}`.toLowerCase()
+function findArea(text, city) {
+  const names = listings.filter((l) => l.city === city).map(areaName).sort((a, b) => b.length - a.length)
+  const name = names.find((n) => text.includes(n.toLowerCase()))
+  return name ? { name } : null
+}
+
+function parse(req) {
+  const { about = '', strict = '' } = req
+  const all = `${about}, ${strict}`.toLowerCase()
   const s = strict.toLowerCase()
   const health = HEALTH.some((w) => all.includes(w))
   const w = health ? { aqi: 0.7, fog: 0.2, rain: 0.1 } : { aqi: 0.5, fog: 0.3, rain: 0.2 }
   if (/fog|visibility|commute|flight/.test(all)) w.fog += 0.1
-  if (/rain|dry|damp/.test(all)) w.rain += 0.1
+  if (/\brain|\bdry\b|\bdamp/.test(all)) w.rain += 0.1
   const sum = w.aqi + w.fog + w.rain
   const weights = Object.fromEntries(Object.entries(w).map(([k, v]) => [k, +(v / sum).toFixed(2)]))
 
-  const hospitalStrict = s.includes('hospital')
-  const hospitalKm = hospitalStrict && /\d\s*km/.test(s) ? extractKm(s.match(/\d+(?:\.\d+)?\s*km/)[0]) : null
+  const maxKm = Object.fromEntries(Object.entries(PLACES).map(([place, { words, nearbyKm }]) => {
+    const phrase = s.split(/,|;|\band\b/).find((part) => words.test(part))
+    const distance = phrase?.match(/\d+(?:\.\d+)?\s*km/)
+    return [`max_${place}_km`, phrase == null ? null : distance ? parseFloat(distance[0]) : nearbyKm]
+  }))
   const bhk = s.match(/(\d)\s*-?\s*bhk/)
-  const near = about.match(/\bnear\s+([A-Za-z][A-Za-z0-9 .-]{2,40}?)(?=,|\.|;|$|\s+and\s|\s+with\s)/)
+  const area = findArea(all, req.city)
 
   const constraints = {
     max_rent_inr: extractRupees(strict) ?? extractRupees(about),
     min_bhk: bhk ? Number(bhk[1]) : null,
     furnished_required: s.includes('furnished') && !/(un|semi)[- ]?furnished/.test(s),
-    max_hospital_km: hospitalKm,
+    ...maxKm,
+    weather_mentioned: Object.entries({
+      air: health || /smog|pollut|\baqi\b|clean air|weather/.test(all),
+      fog: /\bfog|smog|weather/.test(all),
+      rain: /\brain|\bdry\b|\bdamp|weather/.test(all),
+    }).filter(([, on]) => on).map(([part]) => part),
+    wanted_places: Object.keys(PLACES).filter((place) => PLACES[place].words.test(all)),
     health_sensitive: health,
-    near_locality: near ? near[1].trim() : null,
+    near_locality: area?.name ?? null,
+    max_area_km: area && s.includes(area.name.toLowerCase()) ? 5 : null,
+    unknown_area: null,
     weights,
   }
-  const questions = []
-  if (stayType !== 'buy' && constraints.max_rent_inr == null) questions.push(QUESTIONS.max_rent_inr)
-  if (hospitalStrict && hospitalKm == null) questions.push(QUESTIONS.max_hospital_km)
-  return { constraints, questions, hospitalVague: hospitalStrict && hospitalKm == null }
+  return constraints
 }
 
 function componentScore(value, calculate) {
@@ -91,6 +113,27 @@ function winterScore(l, stayType, w) {
   return { total, aqi, fog, rain, basis: short ? 'live_forecast' : 'historical_3yr' }
 }
 
+// Each thing not mentioned gets 7%; the mentioned ones share the rest equally (see backend scoring.py).
+function matchScore(l, ws, price, c) {
+  const parts = { winter: ws.total }
+  const areaKm = kmFrom(l, c.near_locality)
+  for (const place of Object.keys(PLACES)) parts[place] = componentScore(placeKm(l, place), (km) => 100 * (1 - km / 5))
+  const mentioned = new Set(c.wanted_places)
+  if (c.weather_mentioned.length) mentioned.add('winter')
+  if (areaKm != null) {
+    parts.area = clamp(100 * (1 - areaKm / 10))
+    mentioned.add('area')
+  }
+  if (c.max_rent_inr > 0) {
+    parts.budget = price != null && price <= c.max_rent_inr ? 100 : 0
+    mentioned.add('budget')
+  }
+  const names = Object.keys(parts)
+  const each = mentioned.size ? (1 - 0.07 * (names.length - mentioned.size)) / mentioned.size : 0
+  return clamp(names.reduce((sum, name) =>
+    sum + parts[name] * (!mentioned.size ? 1 / names.length : mentioned.has(name) ? each : 0.07), 0))
+}
+
 function airLabel(pm25) {
   if (pm25 <= 35) return 'good'
   if (pm25 <= 60) return 'moderate'
@@ -107,21 +150,15 @@ function formatPrice(price, stayType) {
   return `₹${price.toLocaleString('en-IN')}/mo`
 }
 
-function summary(l, price, stayType) {
-  const short = stayType === '1_month'
-  const live = l.winter_live || {}
-  const h = l.winter_historical || {}
-  let pm25 = h.avg_pm25
-  if (short) {
-    const pmValues = [live.forecast_7d_avg_pm25, live.past_30d_avg_pm25].filter((value) => value != null)
-    pm25 = pmValues.length ? pmValues.reduce((sum, value) => sum + value, 0) / pmValues.length : null
+function summary(l, price, stayType, c) {
+  const facts = [formatPrice(price, stayType)]
+  if (c.near_locality) facts.push(`${kmFrom(l, c.near_locality)} km from ${c.near_locality}`)
+  for (const place of c.wanted_places) {
+    if (l.nearby_pois?.[place]) facts.push(`${l.nearby_pois[place].nearest_km} km to ${l.nearby_pois[place].nearest_name}`)
   }
-  const fog = short ? live.forecast_16d_fog_days : h.fog_days_per_winter
-  const hospital = l.nearest_hospital_km == null ? 'hospital data unavailable' :
-    `${l.nearest_hospital_km} km to ${l.nearest_hospital_name ?? 'nearest hospital'}`
-  const air = pm25 == null ? 'air data unavailable' : `air is ${airLabel(pm25)} (PM2.5 ~${pm25})`
-  const fogText = fog == null ? 'fog data unavailable' : `~${fog} fog days ${short ? 'in the next 16 days' : 'per winter'}`
-  return `[mock] ${formatPrice(price, stayType)}, ${hospital}; ${air} with ${fogText}.`
+  const pm25 = stayType === '1_month' ? l.winter_live?.past_30d_avg_pm25 : l.winter_historical?.avg_pm25
+  if (c.weather_mentioned.includes('air') && pm25 != null) facts.push(`air is ${airLabel(pm25)} (PM2.5 ~${pm25})`)
+  return `[mock] ${facts.join('; ')}.`
 }
 
 export async function mockSearch(req) {
@@ -129,24 +166,7 @@ export async function mockSearch(req) {
   const stayType = req.stay_type || ({ short_term: '1_month' }[req.mode])
   if (!['1_month', 'long_term', 'buy'].includes(stayType)) throw new Error('stay_type must be 1_month, long_term or buy')
 
-  const { constraints, questions, hospitalVague } = parse(req, stayType)
-  const answers = req.clarification_answers || {}
-  const answered = Object.keys(answers).length > 0 || req.use_smart_defaults
-
-  if (questions.length && !answered) return { status: 'CLARIFY', questions, constraints }
-
-  if (constraints.max_rent_inr == null && answers.max_rent_inr) {
-    constraints.max_rent_inr = extractRupees(`budget ${answers.max_rent_inr}`) ??
-      (stayType === 'buy' ? null : SMART_DEFAULTS.max_rent_inr)
-  }
-  if (stayType !== 'buy' && constraints.max_rent_inr == null && req.use_smart_defaults) {
-    constraints.max_rent_inr = SMART_DEFAULTS.max_rent_inr
-  }
-  if (hospitalVague || answers.max_hospital_km) {
-    constraints.max_hospital_km = extractKm(answers.max_hospital_km) ?? SMART_DEFAULTS.max_hospital_km
-  }
-
-  const c = constraints
+  const c = parse(req)
   const pool = listings.filter((l) => l.city === req.city && (l.stay_types || []).includes(stayType))
   const results = pool
     .map((l) => ({
@@ -155,41 +175,31 @@ export async function mockSearch(req) {
         stayType === 'long_term' ? l.monthly_rent_inr : l.sale_price_inr,
     }))
     .filter(({ l, price }) =>
+      (c.max_area_km == null || kmFrom(l, c.near_locality) <= c.max_area_km) &&
       (!c.max_rent_inr || (price != null && price <= c.max_rent_inr)) &&
       (!c.min_bhk || l.bhk >= c.min_bhk) &&
       (!c.furnished_required || l.is_furnished === true) &&
-      (!c.max_hospital_km || (l.nearest_hospital_km != null && l.nearest_hospital_km <= c.max_hospital_km)))
+      Object.keys(PLACES).every((place) => c[`max_${place}_km`] == null ||
+        (placeKm(l, place) != null && placeKm(l, place) <= c[`max_${place}_km`])))
     .map(({ l, price }) => {
       const ws = winterScore(l, stayType, c.weights)
-      const budget = c.max_rent_inr > 0 && price != null ? clamp(100 * (1.5 - price / c.max_rent_inr)) : 50
-      const hospital = l.nearest_hospital_km == null ? 50 : clamp(100 * (1 - l.nearest_hospital_km / 10))
       return {
         listing: l,
         price_inr: price,
         winter_score: ws,
-        match_score: clamp(0.6 * ws.total + 0.2 * budget + 0.2 * hospital),
-        tradeoff_summary: summary(l, price, stayType),
+        area_km: kmFrom(l, c.near_locality),
+        match_score: matchScore(l, ws, price, c),
+        tradeoff_summary: summary(l, price, stayType, c),
       }
     })
-    .sort((a, b) => {
-      const preferred = typeof c.near_locality === 'string'
-        ? c.near_locality.trim().toLowerCase()
-        : ''
-      const aLocality = typeof a.listing?.locality === 'string'
-        ? a.listing.locality.split(',')[0].trim().toLowerCase()
-        : ''
-      const bLocality = typeof b.listing?.locality === 'string'
-        ? b.listing.locality.split(',')[0].trim().toLowerCase()
-        : ''
-      const aExact = preferred !== '' && aLocality === preferred
-      const bExact = preferred !== '' && bLocality === preferred
-      if (aExact !== bExact) return aExact ? -1 : 1
-      return b.match_score - a.match_score
-    })
-    .slice(0, 10)
+    .sort((a, b) => b.winter_score.total - a.winter_score.total || b.match_score - a.match_score)
 
   const notes = []
   if (!pool.length) notes.push(`No listings found for ${req.city}.`)
-  else if (!results.length) notes.push('No listings matched every must-have. Try a higher budget or a larger hospital distance.')
+  else if (!results.length) notes.push('No listings matched every must-have. Try relaxing one of them.')
+  const limits = Object.keys(PLACES).filter((place) => c[`max_${place}_km`] != null)
+    .map((place) => `${c[`max_${place}_km`]} km of ${PLACES[place].label}`)
+  if (c.max_area_km != null) limits.push(`${c.max_area_km} km of ${c.near_locality}`)
+  if (limits.length) notes.push(`Only homes within ${limits.join(' and ')} are shown.`)
   return { status: 'READY', constraints: c, results, notes }
 }

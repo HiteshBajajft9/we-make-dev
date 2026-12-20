@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import logging
+import re
 
 import config
+import places
 from prompts import TRADEOFF_SCHEMA, TRADEOFF_SYSTEM
 
 log = logging.getLogger(__name__)
@@ -37,90 +39,67 @@ def _format_price(price: int | float | None, stay_type: str) -> str:
         if price >= 10_000_000:
             return _format_amount(price, 10_000_000, "crore")
         return _format_amount(price, 100_000, "lakh")
-    return f"₹{price:,.0f}/month"
+    digits = f"{price:.0f}"
+    if len(digits) > 3:  # Indian commas: 1,25,000
+        digits = re.sub(r"(?<=\d)(?=(?:\d\d)+$)", ",", digits[:-3]) + "," + digits[-3:]
+    return f"₹{digits}/month"
 
 
-def _poi_details(listing: dict) -> list[str]:
-    nearby = listing.get("nearby_pois") or {}
-    details = []
-    for kind in ("station", "park"):
-        poi = nearby.get(kind) or {}
-        name = poi.get("nearest_name")
-        if not name:
-            continue
-        distance = poi.get("nearest_km")
-        details.append(f"{kind} {name}" if distance is None else f"{kind} {name} ({distance} km)")
-    return details
-
-
-def _facts(r: dict, stay_type: str) -> dict:
+def _facts(r: dict, c: dict, stay_type: str) -> dict:
+    """What the summary may talk about: the price and whatever the user mentioned.
+    If they mentioned nothing, the air and the nearest hospital, station and park."""
     l = r["listing"]
-    stay_type = _stay_type(stay_type)
-    short = stay_type == "1_month"
+    short = _stay_type(stay_type) == "1_month"
     live = l.get("winter_live") or {}
     historical = l.get("winter_historical") or {}
-    if short:
-        pm_values = [
-            value for value in (live.get("forecast_7d_avg_pm25"), live.get("past_30d_avg_pm25"))
-            if value is not None
-        ]
-        pm25 = sum(pm_values) / len(pm_values) if pm_values else None
-        fog_days = live.get("forecast_16d_fog_days")
-        fog_period = "in the next 16 days"
-    else:
-        pm25 = historical.get("avg_pm25")
-        fog_days = historical.get("fog_days_per_winter")
-        fog_period = "per winter"
-    hospital_km = l.get("nearest_hospital_km")
-    hospital_name = l.get("nearest_hospital_name")
-    hospital = None
-    if hospital_name:
-        hospital = f"{hospital_km} km to {hospital_name}" if hospital_km is not None else hospital_name
-    return {
-        "listing_id": l["listing_id"],
-        "title": l["title"],
-        "price": _format_price(r.get("price_inr"), stay_type),
-        "pm25": pm25,
-        "air_quality": None if pm25 is None else _air_label(pm25),
-        "fog_days": fog_days,
-        "fog_period": fog_period,
-        "hospital": hospital,
-        "nearby_pois": _poi_details(l),
-        "winter_score": r["winter_score"]["total"],
-    }
+    wanted, weather = c.get("wanted_places") or [], c.get("weather_mentioned") or []
+    if not (wanted or weather or r.get("area_km") is not None):
+        wanted, weather = list(places.NEARBY_KM), ["air"]
+
+    facts = {"listing_id": l["listing_id"], "price": _format_price(r.get("price_inr"), stay_type)}
+    if r.get("area_km") is not None:
+        facts["distance_from_area"] = f"{r['area_km']:g} km from {c['near_locality']}"
+    for place in wanted:
+        poi = (l.get("nearby_pois") or {}).get(place) or {}
+        if poi.get("nearest_name") and poi.get("nearest_km") is not None:
+            name = "a park" if poi["nearest_name"] == "Unnamed Park" else poi["nearest_name"]
+            facts[place] = f"{poi['nearest_km']:g} km to {name}"
+    if "air" in weather:
+        values = [live.get("forecast_7d_avg_pm25"), live.get("past_30d_avg_pm25")] if short else [historical.get("avg_pm25")]
+        values = [value for value in values if value is not None]
+        facts["air"] = (f"air is {_air_label(sum(values) / len(values))} (PM2.5 ~{sum(values) / len(values):g})"
+                        if values else "air data unavailable")
+    if "fog" in weather:
+        days = live.get("forecast_16d_fog_days") if short else historical.get("fog_days_per_winter")
+        facts["fog"] = ("fog data unavailable" if days is None
+                        else f"~{days:g} fog days {'in the next 16 days' if short else 'per winter'}")
+    if "rain" in weather:
+        rain = historical.get("avg_winter_rain_mm")
+        facts["rain"] = "rain data unavailable" if rain is None else f"~{rain:g} mm of rain per winter"
+    return facts
 
 
-def template_summary(r: dict, stay_type: str) -> str:
-    f = _facts(r, stay_type)
-    details = [f["price"]]
-    if f["hospital"]:
-        details.append(f["hospital"])
-    details.extend(f["nearby_pois"])
-    if f["pm25"] is None:
-        air = "air data unavailable"
-    else:
-        air = f"air is {_air_label(f['pm25'])} (PM2.5 ~{f['pm25']:g})"
-    if f["fog_days"] is None:
-        fog = "fog data unavailable"
-    else:
-        fog = f"~{f['fog_days']} fog days {f['fog_period']}"
-    return f"{'; '.join(details)}; {air}; {fog}."
+def template_summary(r: dict, constraints: dict, stay_type: str) -> str:
+    facts = _facts(r, constraints, stay_type)
+    return "; ".join(value for key, value in facts.items() if key != "listing_id") + "."
 
 
 def add_summaries(results: list[dict], constraints: dict, stay_type: str) -> None:
-    if config.LLM_PROVIDER == "bedrock" and results:
-        try:
-            import llm
-
-            out = llm.call_json(TRADEOFF_SYSTEM,
-                                {"stay_type": stay_type, "user_constraints": constraints,
-                                 "ranked_flats": [_facts(r, stay_type) for r in results]},
-                                TRADEOFF_SCHEMA, max_tokens=800)
-            by_id = {s["listing_id"]: s["summary"] for s in out["summaries"]}
-            for r in results:
-                r["tradeoff_summary"] = by_id.get(r["listing"]["listing_id"]) or template_summary(r, stay_type)
-            return
-        except Exception:
-            log.exception("LLM trade-off failed; using templates")
     for r in results:
-        r["tradeoff_summary"] = template_summary(r, stay_type)
+        r["tradeoff_summary"] = template_summary(r, constraints, stay_type)
+    if config.LLM_PROVIDER != "bedrock" or not results:
+        return
+    # The AI writes the homes at the top of either sort order; the rest keep the template.
+    by_match = sorted(results, key=lambda r: -r["match_score"])
+    top = {r["listing"]["listing_id"]: r for r in results[:config.AI_SUMMARY_COUNT] + by_match[:config.AI_SUMMARY_COUNT]}
+    try:
+        import llm
+
+        out = llm.call_json(TRADEOFF_SYSTEM,
+                            {"stay_type": stay_type, "flats": [_facts(r, constraints, stay_type) for r in top.values()]},
+                            TRADEOFF_SCHEMA, max_tokens=1200)
+        for s in out["summaries"]:
+            if s["listing_id"] in top and s["summary"].strip():
+                top[s["listing_id"]]["tradeoff_summary"] = s["summary"].strip()
+    except Exception:
+        log.exception("LLM trade-off failed; using templates")

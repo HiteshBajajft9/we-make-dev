@@ -57,8 +57,8 @@ def overpass_query(bbox: tuple[float, float, float, float]) -> str:
 out center;"""
 
 
-def fetch_elements(city: str, refresh: bool) -> list[dict]:
-    query = overpass_query(CITIES[city]["bbox"])
+def fetch_elements(city: str, refresh: bool, query: str | None = None) -> list[dict]:
+    query = query or overpass_query(CITIES[city]["bbox"])
     cache_file = _cache_file(OVERPASS_URL, query)
     if cache_file.exists() and not refresh:
         print(f"  {city}: using cached Overpass response")

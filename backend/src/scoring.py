@@ -1,7 +1,11 @@
 """Strict filtering + soft scoring. Formulas documented in API_CONTRACT.md."""
 from __future__ import annotations
 
+import areas
+import places
+
 DEFAULT_WEIGHTS = {"aqi": 0.5, "fog": 0.3, "rain": 0.2}
+UNMENTIONED_SHARE = 0.07  # of the match score, for each thing the user did not mention
 PRICE_FIELDS = {
     "1_month": "short_term_rent_inr",
     "long_term": "monthly_rent_inr",
@@ -69,45 +73,42 @@ def passes_strict(listing: dict, c: dict, stay_type: str) -> bool:
         return False
     if c.get("furnished_required") and listing.get("is_furnished") is not True:
         return False
-    max_hospital_km = c.get("max_hospital_km")
-    hospital_km = listing.get("nearest_hospital_km")
-    if max_hospital_km is not None and (
-        hospital_km is None or hospital_km > max_hospital_km
-    ):
-        return False
+    for place in places.NEARBY_KM:
+        max_km, km = c.get(f"max_{place}_km"), places.km_to(listing, place)
+        if max_km is not None and (km is None or km > max_km):
+            return False
+    if c.get("max_area_km") is not None:
+        km = areas.km_from(listing, c.get("near_locality"))
+        if km is None or km > c["max_area_km"]:
+            return False
     return True
 
 
 def match_score(listing: dict, ws: dict, c: dict, stay_type: str) -> int:
-    price = price_for_stay_type(listing, stay_type)
+    """Winter, budget, area, hospital, station and park all count the same way: each one the user
+    did not mention gets a small fixed share, and the ones they did mention split the rest equally.
+    Budget and area only take part when mentioned: without one there is nothing to compare with."""
+    parts = {"winter": ws["total"], **{place: places.score(listing, place) for place in places.NEARBY_KM}}
+    mentioned = set(c.get("wanted_places") or [])
+    if c.get("weather_mentioned"):
+        mentioned.add("winter")
     max_price = c.get("max_rent_inr")
-    budget_fit = (
-        _clamp(100 * (1.5 - price / max_price))
-        if max_price is not None and max_price > 0 and price is not None
-        else 50
-    )
-    hospital_km = listing.get("nearest_hospital_km")
-    hospital = _component(hospital_km, lambda value: 100 * (1 - value / 10))
-    score = 0.6 * ws["total"] + 0.2 * budget_fit + 0.2 * hospital
-    return _clamp(score)
+    if max_price is not None and max_price > 0:
+        price = price_for_stay_type(listing, stay_type)
+        # Within budget is within budget: cheaper homes don't score higher.
+        parts["budget"] = 100 if price is not None and price <= max_price else 0
+        mentioned.add("budget")
+    area_km = areas.km_from(listing, c.get("near_locality"))
+    if area_km is not None:
+        parts["area"] = areas.score(area_km)
+        mentioned.add("area")
+    if not mentioned:
+        return _clamp(sum(parts.values()) / len(parts))
+    each = (1 - UNMENTIONED_SHARE * (len(parts) - len(mentioned))) / len(mentioned)
+    return _clamp(sum(value * (each if name in mentioned else UNMENTIONED_SHARE) for name, value in parts.items()))
 
 
-def _matches_locality(listing: dict, preferred_locality) -> bool:
-    if not isinstance(preferred_locality, str):
-        return False
-    preferred = " ".join(preferred_locality.casefold().split())
-    if not preferred:
-        return False
-    locality = listing.get("locality")
-    if not isinstance(locality, str):
-        return False
-    primary_locality = " ".join(locality.split(",", 1)[0].casefold().split())
-    if not primary_locality.startswith(preferred):
-        return False
-    return len(primary_locality) == len(preferred) or not primary_locality[len(preferred)].isalnum()
-
-
-def rank(listings: list[dict], constraints: dict, stay_type: str, limit: int = 10) -> list[dict]:
+def rank(listings: list[dict], constraints: dict, stay_type: str) -> list[dict]:
     out = []
     for listing in listings:
         if not passes_strict(listing, constraints, stay_type):
@@ -118,11 +119,9 @@ def rank(listings: list[dict], constraints: dict, stay_type: str, limit: int = 1
             "price_inr": price_for_stay_type(listing, stay_type),
             "winter_score": ws,
             "match_score": match_score(listing, ws, constraints, stay_type),
+            "area_km": areas.km_from(listing, constraints.get("near_locality")),
             "tradeoff_summary": "",
         })
-    preferred_locality = constraints.get("near_locality")
-    out.sort(key=lambda r: (
-        not _matches_locality(r["listing"], preferred_locality),
-        -r["match_score"],
-    ))
-    return out[:limit]
+    # Best winter first; the site can also sort by match.
+    out.sort(key=lambda r: (-r["winter_score"]["total"], -r["match_score"]))
+    return out

@@ -7,6 +7,7 @@ import logging
 
 import config
 import constraint_parser
+import places
 import repository
 import scoring
 import tradeoff
@@ -48,24 +49,26 @@ def search(req: dict) -> tuple[int, dict]:
     if city not in CITIES:
         return 400, {"error": f"city must be one of {sorted(CITIES)}"}
 
-    mode = "short_term" if stay_type == "1_month" else "long_term"
-    parser_req = {**req, "stay_type": stay_type, "mode": mode}
-
-    parsed = constraint_parser.parse(parser_req)
-    if parsed["status"] == "CLARIFY":
-        return 200, parsed
-
-    constraints = parsed["constraints"]
+    constraints = constraint_parser.parse({**req, "stay_type": stay_type})
     listings = [
         listing for listing in repository.get_listings(city)
         if stay_type in listing.get("stay_types", [])
     ]
-    results = scoring.rank(listings, constraints, stay_type, config.MAX_RESULTS)
+    results = scoring.rank(listings, constraints, stay_type)
     notes = []
     if not listings:
         notes.append(f"No listings found for {city}.")
     elif not results:
-        notes.append("No listings matched every must-have. Try a higher budget or a larger hospital distance.")
+        notes.append("No listings matched every must-have. Try relaxing one of them.")
+    limits = [f"{constraints[f'max_{place}_km']:g} km of {label}" for place, label in places.LABELS.items()
+              if constraints.get(f"max_{place}_km") is not None]
+    if constraints.get("max_area_km") is not None:
+        limits.append(f"{constraints['max_area_km']:g} km of {constraints['near_locality']}")
+    if constraints.get("unknown_area"):
+        notes.append(f"We couldn't find “{constraints['unknown_area']}” on our {city} map, so it isn't counted.")
+    if limits:
+        listed = " and ".join(filter(None, [", ".join(limits[:-1]), limits[-1]]))
+        notes.append(f"Only homes within {listed} are shown.")
     tradeoff.add_summaries(results, constraints, stay_type)
     return 200, {"status": "READY", "constraints": constraints, "results": results, "notes": notes}
 

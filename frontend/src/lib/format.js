@@ -15,6 +15,17 @@ export function formatPrice(priceInr, stayType) {
 // bhk 0 means studio / 1 RK (AGENTS.md section 3B).
 export const formatBhk = (bhk) => (Number(bhk) === 0 ? 'Studio' : `${bhk} BHK`)
 
+export function formatFurnishing(listing) {
+  const labels = { furnished: 'Furnished', semi_furnished: 'Semi-furnished', unfurnished: 'Unfurnished' }
+  return labels[listing?.furnishing] ?? null
+}
+
+export function getAqi(listing, mode) {
+  const live = mode === '1_month'
+  const value = live ? listing?.winter_live?.current_aqi : listing?.winter_historical?.avg_aqi
+  return Number.isFinite(value) ? { label: live ? 'AQI now' : 'Average AQI', value } : null
+}
+
 export function formatWinterBasis(basis) {
   if (basis === 'live_forecast') return 'Live forecast + last 30 days'
   if (basis === 'historical_3yr') return '3-year winter history'
@@ -32,8 +43,9 @@ export function getPoiEntries(listing) {
     return [{
       type,
       label: type === 'station' ? 'Station' : type[0].toUpperCase() + type.slice(1),
-      name: poi.nearest_name.trim(),
+      name: poi.nearest_name.trim() === 'Unnamed Park' ? 'a park' : poi.nearest_name.trim(),
       distance,
+      count: poi.count_2km ?? 0,
     }]
   })
 }

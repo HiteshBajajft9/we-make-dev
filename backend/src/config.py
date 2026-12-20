@@ -17,5 +17,5 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()  # empty = no Gemi
 GEMINI_MODEL_ID = os.environ.get("GEMINI_MODEL_ID", "gemini-3.5-flash-lite")
 GEMINI_TIMEOUT_SECONDS = 6
 
-MAX_RESULTS = 10
+AI_SUMMARY_COUNT = 8  # top homes of each sort order that get an AI sentence; the rest use the template
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")

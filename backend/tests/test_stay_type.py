@@ -4,16 +4,16 @@ import handler
 
 
 @pytest.mark.parametrize(
-    ("search_request", "expected_stay_type", "expected_mode"),
+    ("search_request", "expected_stay_type"),
     [
-        ({"stay_type": "1_month"}, "1_month", "short_term"),
-        ({"stay_type": "long_term"}, "long_term", "long_term"),
-        ({"mode": "short_term"}, "1_month", "short_term"),
-        ({"stay_type": "buy"}, "buy", "long_term"),
+        ({"stay_type": "1_month"}, "1_month"),
+        ({"stay_type": "long_term"}, "long_term"),
+        ({"mode": "short_term"}, "1_month"),
+        ({"stay_type": "buy"}, "buy"),
     ],
 )
 def test_search_filters_listings_by_stay_type(
-    monkeypatch, search_request, expected_stay_type, expected_mode
+    monkeypatch, search_request, expected_stay_type
 ):
     monkeypatch.setattr(handler.config, "LISTINGS_SOURCE", "local")
     parser_requests = []
@@ -22,9 +22,9 @@ def test_search_filters_listings_by_stay_type(
 
     def parse(req):
         parser_requests.append(req)
-        return {"status": "READY", "constraints": {}}
+        return {}
 
-    def rank(listings, constraints, mode, limit):
+    def rank(listings, constraints, mode):
         ranked_listings.extend(listings)
         ranked_stay_types.append(mode)
         return []
@@ -36,7 +36,7 @@ def test_search_filters_listings_by_stay_type(
     status, body = handler.search({**search_request, "city": "Gurgaon"})
 
     assert status == 200 and body["status"] == "READY"
-    assert parser_requests[0]["mode"] == expected_mode
+    assert parser_requests[0]["stay_type"] == expected_stay_type
     assert ranked_stay_types == [expected_stay_type]
     assert ranked_listings
     assert all(expected_stay_type in listing["stay_types"] for listing in ranked_listings)

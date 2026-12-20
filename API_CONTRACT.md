@@ -18,9 +18,8 @@ Local backend: `http://localhost:8787`.
 
 ## `POST /search`
 
-One endpoint drives the whole flow. The **AI clarification loop is max 1 round**:
-if the request carries `clarification_answers` or `use_smart_defaults: true`,
-the backend MUST return `READY`.
+One endpoint drives the whole flow. It never asks the user a follow-up question: anything
+they don't mention isn't filtered on, so a search without a budget returns every price.
 
 ### Request
 
@@ -28,11 +27,8 @@ the backend MUST return `READY`.
 {
   "stay_type": "1_month",
   "city": "Gurgaon",
-  "about": "Winter intern near Cyber City, asthmatic",
-  "strict": "Under ₹20k, hospital nearby",
-  "flexible": "Less fog, quieter area",
-  "clarification_answers": null,
-  "use_smart_defaults": false
+  "about": "Winter intern near Cyber City, asthmatic, would like a metro nearby",
+  "strict": "Under ₹20k, hospital nearby"
 }
 ```
 
@@ -40,27 +36,7 @@ the backend MUST return `READY`.
 |---|---|---|
 | `stay_type` | `"1_month"` \| `"long_term"` \| `"buy"` | `"1_month"` uses `winter_live` + `short_term_rent_inr`; `"long_term"` uses `winter_historical` + `monthly_rent_inr`; `"buy"` uses `winter_historical` + `sale_price_inr`. The backend also accepts legacy `mode` as a fallback. |
 | `city` | `"Gurgaon"` \| `"Mumbai"` | Must match a `WinterListings.city` partition key. |
-| `about`, `strict`, `flexible` | string | Free text from the 3 boxes. May be empty. |
-| `clarification_answers` | object \| null | `{ "<question.id>": "<user answer>" }` from the clarification card. |
-| `use_smart_defaults` | boolean | User clicked "Use smart defaults". |
-
-### Response — `CLARIFY`
-
-```json
-{
-  "status": "CLARIFY",
-  "questions": [
-    {
-      "id": "max_hospital_km",
-      "question": "How close should the nearest hospital be?",
-      "suggested_default": "3 km"
-    }
-  ],
-  "constraints": { "...": "partial Constraints, see below" }
-}
-```
-
-At most **2** questions. Known question ids: `max_rent_inr`, `max_hospital_km`.
+| `about`, `strict` | string | Free text from the 2 boxes. May be empty. Wishes go in `about`, must-haves in `strict`. (`flexible` from older clients is added to `about`.) |
 
 ### Response — `READY`
 
@@ -72,6 +48,12 @@ At most **2** questions. Known question ids: `max_rent_inr`, `max_hospital_km`.
     "min_bhk": null,
     "furnished_required": false,
     "max_hospital_km": 3,
+    "max_station_km": null,
+    "max_park_km": null,
+    "wanted_places": ["hospital", "station"],
+    "max_area_km": null,
+    "unknown_area": null,
+    "weather_mentioned": ["air"],
     "health_sensitive": true,
     "near_locality": "Cyber City",
     "weights": { "aqi": 0.6, "fog": 0.3, "rain": 0.1 }
@@ -99,6 +81,7 @@ At most **2** questions. Known question ids: `max_rent_inr`, `max_hospital_km`.
         "basis": "live_forecast"
       },
       "match_score": 61,
+      "area_km": 2.4,
       "tradeoff_summary": "Cheapest furnished option under ₹20k, 3.1 km to Medanta; air is still poor (PM2.5 ~158), so keep a purifier."
     }
   ],
@@ -108,7 +91,13 @@ At most **2** questions. Known question ids: `max_rent_inr`, `max_hospital_km`.
 
 | Field | Notes |
 |---|---|
-| `results` | Sorted by `match_score` desc, max 10. Only listings that pass every **strict** constraint. |
+| `results` | Every listing that passes all **strict** constraints (no limit), by `winter_score.total` desc, then `match_score` desc. The site can also sort by match. |
+| `constraints.max_rent_inr` | `null` when the user gave no budget: no price filter, and budget is left out of `match_score`. |
+| `constraints.max_hospital_km`, `max_station_km`, `max_park_km` | Must-have distances, from the **strict** box only. "Nearby" without a distance = 3 / 3 / 1 km. `null` = no filter. |
+| `constraints.wanted_places` | Any of `"hospital"`, `"station"`, `"park"` mentioned in either box. Closer homes get a higher match, and the cards show them. |
+| `constraints.weather_mentioned` | Any of `"air"`, `"fog"`, `"rain"` the user mentioned (health needs count as air). If not empty, the winter score counts as mentioned in `match_score`. |
+| `constraints.near_locality`, `max_area_km`, `unknown_area` | The area they named, as found in `backend/src/areas.json`. `max_area_km` is set only from the **strict** box (5 km if no distance is given). A name we don't have goes in `unknown_area`, isn't scored, and adds a note. |
+| `area_km` | Straight-line km from the listing to `near_locality`, or `null`. |
 | `price_inr` | `"1_month"` = `short_term_rent_inr`; `"long_term"` = `monthly_rent_inr`; `"buy"` = `sale_price_inr`. May be `null`. |
 | `winter_score.*` | 0–100, higher = more livable. `basis`: `"live_forecast"` for `"1_month"` or `"historical_3yr"` for `"long_term"` and `"buy"`. |
 | `notes` | Human-readable strings, e.g. "No listings matched every must-have." |
@@ -128,8 +117,13 @@ Component scores, each clamped to 0–100:
 * **fog** = `100 × (1 − fog_days / 10)` for `"1_month"` using `winter_live.forecast_16d_fog_days`; `100 × (1 − fog_days / 60)` for `"long_term"` and `"buy"` using `winter_historical.fog_days_per_winter`.
 * **rain** = `100 × (1 − avg_winter_rain_mm / 100)` using `winter_historical.avg_winter_rain_mm`.
 * **total** = weighted sum with `constraints.weights`
-* **match_score** = `0.6 × total + 0.2 × budget_fit + 0.2 × hospital_proximity`
+* **match_score**: winter (`total`), budget, area, hospital, station and park all count the same way.
+  * Each one the user did **not** mention gets 7%; the ones they did mention share the rest equally.
+  * Nothing mentioned: winter, hospital, station and park count equally (25% each).
+  * Budget only takes part when one was given. Every home within it gets 100; cheaper is not better.
+  * Area (`100 × (1 − area_km / 10)`) only takes part when one was named and found.
+  * Hospital, station and park = `100 × (1 − nearest_km / 5)`.
 
-If a component input is missing or `null`, that component receives a neutral score of `50`. The 1-month PM2.5 component is `50` when neither live PM2.5 value is available. Historical basis values receive `50` when their corresponding historical field is `null`. For match_score, budget_fit receives a neutral score of 50 when price_inr is null, or max_rent_inr is missing, null, or non-positive. Hospital proximity also receives 50 when nearest_hospital_km is null.
+If a component input is missing or `null`, that component receives a neutral score of `50`. The 1-month PM2.5 component is `50` when neither live PM2.5 value is available. Historical basis values receive `50` when their corresponding historical field is `null`. In match_score, a place with no known distance receives 50.
 
 The frontend mock (`frontend/src/mocks/mockApi.js`) mirrors this roughly so the UI looks realistic; the backend is the source of truth.

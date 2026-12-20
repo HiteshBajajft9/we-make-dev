@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchFlats } from './api/client'
-import ClarificationCard from './components/ClarificationCard'
+import HouseDetails from './components/HouseDetails'
 import WinterBackdrop from './components/WinterBackdrop'
 import MapView from './components/MapView'
-import ResultsList from './components/ResultsList'
+import ResultsList, { sortResults } from './components/ResultsList'
 import StayForm from './components/StayForm'
 import { CITIES, USE_MOCK_API } from './config'
 
-const EMPTY_FORM = { stay_type: '1_month', city: 'Gurgaon', about: '', strict: '', flexible: '' }
+const EMPTY_FORM = { stay_type: '1_month', city: 'Gurgaon', about: '', strict: '' }
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -29,17 +29,6 @@ function validateSearchResponse(res) {
     return
   }
 
-  if (res.status === 'CLARIFY') {
-    const validQuestions = Array.isArray(res.questions) && res.questions.every((question) =>
-      isRecord(question) &&
-      typeof question.id === 'string' &&
-      typeof question.question === 'string' &&
-      (question.suggested_default == null || typeof question.suggested_default === 'string'),
-    )
-    if (!validQuestions) throw new Error('Search returned malformed clarification questions.')
-    return
-  }
-
   throw new Error('Search returned an unexpected response status.')
 }
 
@@ -47,18 +36,12 @@ export default function App() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [response, setResponse] = useState(null) // last API response (CLARIFY or READY)
-  const [clarificationAnswers, setClarificationAnswers] = useState({})
+  const [response, setResponse] = useState(null) // last API response
   const [searchedMode, setSearchedMode] = useState(form.stay_type)
-  const [selectedId, setSelectedId] = useState(null)
-  const clarificationRef = useRef(null)
+  const [selectedId, setSelectedId] = useState(null) // highlighted on the list and map
+  const [openId, setOpenId] = useState(null) // shown in the details panel
+  const [sort, setSort] = useState('winter')
   const resultsRef = useRef(null)
-
-  useEffect(() => {
-    if (response?.status !== 'CLARIFY') return
-    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-    clarificationRef.current?.scrollIntoView({ behavior, block: 'center' })
-  }, [response?.status])
 
   // Below lg the results sit under the form, so bring them into view after every search.
   useEffect(() => {
@@ -67,17 +50,15 @@ export default function App() {
     resultsRef.current?.scrollIntoView({ behavior, block: 'start' })
   }, [response])
 
-  async function run(extra = {}, isClarificationContinuation = false) {
-    if (!isClarificationContinuation) setClarificationAnswers({})
+  async function run() {
     setLoading(true)
     setError(null)
     try {
-      const res = await searchFlats({ ...form, clarification_answers: null, use_smart_defaults: false, ...extra })
+      const res = await searchFlats(form)
       validateSearchResponse(res)
       setResponse(res)
-      if (res.status === 'READY') setClarificationAnswers({})
       setSearchedMode(form.stay_type)
-      setSelectedId(res.results?.[0]?.listing?.listing_id ?? null)
+      setSelectedId(null)
     } catch (e) {
       setError(e.message)
     } finally {
@@ -86,7 +67,13 @@ export default function App() {
   }
 
   const city = CITIES.find((c) => c.id === form.city) ?? CITIES[0]
-  const results = response?.status === 'READY' ? response.results : []
+  const results = useMemo(() => sortResults(response?.results ?? [], sort), [response, sort])
+  const openResult = results.find((r) => r.listing.listing_id === openId)
+
+  function openHouse(id) {
+    setSelectedId(id)
+    setOpenId(id)
+  }
 
   return (
     <div className="page-enter relative isolate min-h-screen overflow-hidden">
@@ -144,57 +131,51 @@ export default function App() {
             <StayForm
               form={form}
               onChange={setForm}
-              onSubmit={() => run()}
+              onSubmit={run}
               loading={loading}
             />
-            {response?.status === 'CLARIFY' && (
-              <div ref={clarificationRef} className="scroll-mt-5">
-                <ClarificationCard
-                  key={JSON.stringify(response.questions)}
-                  questions={response.questions}
-                  answers={clarificationAnswers}
-                  loading={loading}
-                  onAnswer={(answers) => {
-                    setClarificationAnswers(answers)
-                    run({ clarification_answers: answers }, true)
-                  }}
-                  onAnswerChange={(questionId, value) => {
-                    setClarificationAnswers((previous) => ({ ...previous, [questionId]: value }))
-                  }}
-                  onUseDefaults={() => run({ use_smart_defaults: true }, true)}
-                />
-              </div>
-            )}
             {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800 shadow-sm">{error}</div>}
           </div>
         </section>
 
-        <main className="grid min-w-0 content-start gap-4 lg:h-[calc(100vh-22rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-5">
+        <main className="grid min-w-0 content-start gap-4 lg:h-[calc(100vh-22rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-5">
           <section ref={resultsRef} className="order-1 scroll-mt-4 min-h-0 min-w-0 max-h-none overflow-visible rounded-2xl pr-1 lg:order-1 lg:h-full lg:max-h-none lg:overflow-y-auto">
             {response?.status === 'READY' ? (
               <ResultsList
                 results={results}
                 notes={response.notes}
+                constraints={response.constraints}
+                sort={sort}
+                onSort={setSort}
                 selectedId={selectedId}
-                onSelect={setSelectedId}
+                onOpen={openHouse}
                 mode={searchedMode}
               />
             ) : (
               <div className="flex h-full min-h-40 items-center justify-center rounded-2xl border border-dashed border-sky-200/80 bg-white/55 p-6 text-center text-sm text-slate-500 shadow-sm backdrop-blur">
                 <div>
                   <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-sky-100 text-sky-700">❄</div>
-                  Describe your stay, or tap an example, to see ranked flats here.
+                  Tell us about your stay to see homes here. Leave the boxes empty to see every home.
                 </div>
               </div>
             )}
           </section>
           <section className="order-2 h-80 min-w-0 overflow-hidden rounded-2xl border border-white/80 bg-white/90 p-1.5 shadow-[0_20px_55px_rgba(15,56,78,0.18)] ring-1 ring-sky-900/5 backdrop-blur lg:order-2 lg:h-full lg:min-h-[560px]">
             <div className="h-full overflow-hidden rounded-[14px]">
-              <MapView results={results} center={city.center} selectedId={selectedId} onSelect={setSelectedId} stayType={searchedMode} />
+              <MapView results={results} center={city.center} selectedId={selectedId} onSelect={openHouse} />
             </div>
           </section>
         </main>
       </div>
+      {openResult && (
+        <HouseDetails
+          key={openId}
+          result={openResult}
+          mode={searchedMode}
+          constraints={response.constraints}
+          onClose={() => setOpenId(null)}
+        />
+      )}
     </div>
   )
 }
