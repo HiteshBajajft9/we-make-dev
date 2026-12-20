@@ -12,7 +12,7 @@ npm run dev        # http://localhost:5173, mock data by default
 
 | `VITE_USE_MOCK_API` | Behaviour |
 |---|---|
-| unset / `true` | `src/mocks/mockApi.js` fakes `POST /search` from `src/mocks/listings.json`. A purple **Mock API** badge shows in the header. |
+| unset / `true` | `src/mocks/mockApi.js` fakes `POST /search` from `src/mocks/listings.json`. |
 | `false` | `fetch(VITE_API_BASE_URL + '/search')` |
 
 Put overrides in `.env.local` (gitignored), e.g. to hit the local backend:
@@ -32,7 +32,7 @@ src/
   config.js                  USE_MOCK_API, API_BASE_URL, cities, modes
   api/client.js              searchFlats(request)
   mocks/mockApi.js           fake backend (mirrors backend rules + scoring)
-  mocks/listings.json        14 contract-shaped listings
+  mocks/listings.json        the 100 listings, for running without a backend
   components/
     StayForm.jsx             the search, written as a sentence to fill in
     Choice.jsx               dropdown used inside that sentence
