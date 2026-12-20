@@ -15,3 +15,10 @@ export const MODES = [
   { id: 'long_term', label: 'Long-Term Rent', hint: '3-winter history (Nov–Feb)' },
   { id: 'buy', label: 'Buy', hint: 'Sale price + 3-winter history' },
 ]
+
+// Averages of our 50 homes per city (data-pipeline/data/processed/enriched_listings.json, winter_historical),
+// scored with the formulas and default weights in backend/src/scoring.py.
+export const CITY_WINTER = [
+  { city: 'Gurgaon', score: 52, air: 61, fog: 30, rain: 64, aqi: 188, fogDays: 42, rainMm: 36 },
+  { city: 'Mumbai', score: 87, air: 84, fog: 91, rain: 91, aqi: 146, fogDays: 5, rainMm: 9 },
+]

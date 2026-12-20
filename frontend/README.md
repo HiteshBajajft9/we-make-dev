@@ -34,11 +34,15 @@ src/
   mocks/mockApi.js           fake backend (mirrors backend rules + scoring)
   mocks/listings.json        14 contract-shaped listings
   components/
-    StayForm.jsx             city and stay-type dropdowns, 2 boxes
+    StayForm.jsx             the search, written as a sentence to fill in
+    Choice.jsx               dropdown used inside that sentence
     ResultsList.jsx          sorting (winter score / match %), two cards per row
     ListingCard.jsx          basics + only what the user mentioned
     HouseDetails.jsx         all details of one home, in a panel on the left
     HouseParts.jsx           icons, score bars and badges shared by the two above
+    CityWinters.jsx          winter averages for each city
+    LoadingHomes.jsx         card outlines while a search runs
+    Hero.jsx, Footer.jsx     first section and footer (pictures in public/)
     MapView.jsx              Leaflet map, markers coloured by winter score
   lib/format.js              ₹ formatting, score colours
 ```

@@ -12,7 +12,7 @@ export function PlaceIcon({ type }) {
   return (
     <svg
       aria-hidden="true"
-      className="h-4 w-4 shrink-0 text-sky-700"
+      className="h-4 w-4 shrink-0 text-brick"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -28,27 +28,49 @@ export function PlaceIcon({ type }) {
 export function ScoreBar({ label, value }) {
   return (
     <div className="flex items-center gap-2 text-xs">
-      <span className="w-8 text-slate-500">{label}</span>
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+      <span className="w-8 text-ink/75">{label}</span>
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/[0.07]">
         <div className="score-bar-fill h-1.5 rounded-full" style={{ width: `${value}%`, background: scoreTone(value).hex }} />
       </div>
-      <span className="w-6 text-right tabular-nums text-slate-600">{value}</span>
+      <span className="w-6 text-right tabular-nums text-ink/85">{value}</span>
+    </div>
+  )
+}
+
+export function WinterDial({ value, size = 56 }) {
+  const length = 2 * Math.PI * 24
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg aria-hidden="true" viewBox="0 0 56 56" className="h-full w-full -rotate-90">
+        <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(31,42,68,0.1)" strokeWidth="5" />
+        <circle
+          className="dial-fill"
+          cx="28"
+          cy="28"
+          r="24"
+          fill="none"
+          stroke={scoreTone(value).hex}
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={`${(value / 100) * length} ${length}`}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-ink">
+        <span className="text-lg leading-none font-extrabold tabular-nums">{value}</span>
+        <span className="mt-0.5 text-[9px] leading-none font-semibold text-ink/85">Winter</span>
+      </div>
     </div>
   )
 }
 
 export function Scores({ winter, match }) {
-  const tone = scoreTone(winter)
   return (
-    <div className="flex shrink-0 gap-1.5 text-center">
-      <div className={`rounded-xl px-2.5 py-1.5 ${tone.bg} ${tone.text}`}>
-        <div className="text-base leading-tight font-bold tabular-nums">{winter}</div>
-        <div className="text-[10px] font-semibold">Winter</div>
+    <div className="flex shrink-0 items-center gap-2.5">
+      <div className="text-right">
+        <div className="text-lg leading-none font-extrabold text-ink tabular-nums">{match}%</div>
+        <div className="mt-0.5 text-[11px] font-semibold text-brick">Match</div>
       </div>
-      <div className="rounded-xl bg-sky-50 px-2.5 py-1.5 text-sky-950 ring-1 ring-sky-100">
-        <div className="text-base leading-tight font-bold tabular-nums">{match}%</div>
-        <div className="text-[10px] font-semibold text-sky-700">Match</div>
-      </div>
+      <WinterDial value={winter} />
     </div>
   )
 }

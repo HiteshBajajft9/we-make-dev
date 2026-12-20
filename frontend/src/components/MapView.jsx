@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CircleMarker, MapContainer, TileLayer, useMap } from 'react-leaflet'
+import { divIcon } from 'leaflet'
+import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet'
 import { scoreTone } from '../lib/format'
 
 const SATELLITE_ATTRIBUTION = 'Imagery tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community; roads, place names, and boundaries &copy; Esri, HERE, Garmin, OpenStreetMap contributors, and the GIS user community'
 
 const MAP_LAYERS = {
   default: {
-    label: 'Default',
+    label: 'Map',
+    className: 'paper-tiles', // OpenStreetMap tiles, warmed up in index.css
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   },
@@ -34,7 +36,15 @@ function FitBounds({ points, center }) {
   return null
 }
 
-// CircleMarkers avoid Leaflet's default marker-image issue under Vite and show the score colour.
+function scorePin(score, selected) {
+  return divIcon({
+    className: '',
+    html: `<span class="score-pin${selected ? ' score-pin-selected' : ''}" style="background:${scoreTone(score).hex}">${Math.round(score)}</span>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+  })
+}
+
 export default function MapView({ results, center, selectedId, onSelect }) {
   const [layerKey, setLayerKey] = useState('default')
   const validResults = useMemo(() => results.filter((r) => {
@@ -52,7 +62,7 @@ export default function MapView({ results, center, selectedId, onSelect }) {
 
   return (
     <MapContainer center={center} zoom={11} className="h-full min-h-80 w-full rounded-xl" scrollWheelZoom>
-      <TileLayer attribution={layer.attribution} url={layer.url} />
+      <TileLayer key={layerKey} className={layer.className} attribution={layer.attribution} url={layer.url} />
       {layerKey === 'satellite' && (
         <>
           <TileLayer
@@ -68,10 +78,10 @@ export default function MapView({ results, center, selectedId, onSelect }) {
         </>
       )}
       <div
-        className="map-layer-control absolute top-3 right-3 z-[1000] max-w-[calc(100%-5rem)] rounded-xl border border-white/80 bg-white/95 p-1 shadow-[0_8px_24px_rgba(15,35,55,0.2)] backdrop-blur"
+        className="map-layer-control absolute top-3 right-3 z-[1000] max-w-[calc(100%-5rem)] rounded-xl border border-ink/12 bg-[#fffaf1] p-1 shadow-[0_8px_24px_rgba(94,66,28,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mb-1 px-2 pt-1 text-[10px] font-bold tracking-[0.12em] text-slate-500 uppercase">Map layers</div>
+        <div className="mb-1 px-2 pt-1 text-[10px] font-bold tracking-[0.12em] text-ink/75 uppercase">Map layers</div>
         <div className="flex gap-1" role="group" aria-label="Map layers">
           {Object.entries(MAP_LAYERS).map(([key, option]) => (
             <button
@@ -79,10 +89,10 @@ export default function MapView({ results, center, selectedId, onSelect }) {
               type="button"
               aria-pressed={layerKey === key}
               onClick={() => setLayerKey(key)}
-              className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-700 sm:px-2.5 ${
+              className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brick sm:px-2.5 ${
                 layerKey === key
-                  ? 'bg-sky-900 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-sky-50 hover:text-sky-900'
+                  ? 'bg-ink text-white'
+                  : 'text-ink/85 hover:bg-ink/[0.07]'
               }`}
             >
               {option.label}
@@ -96,11 +106,13 @@ export default function MapView({ results, center, selectedId, onSelect }) {
         const selected = l.listing_id === selectedId
         const winterScore = r.winter_score?.total ?? 50
         return (
-          <CircleMarker
+          <Marker
             key={l.listing_id}
-            center={[Number(l.lat), Number(l.lng)]}
-            radius={selected ? 13 : 9}
-            pathOptions={{ color: selected ? '#0c4a6e' : '#fff', weight: 2, fillColor: scoreTone(winterScore).hex, fillOpacity: 0.9 }}
+            position={[Number(l.lat), Number(l.lng)]}
+            icon={scorePin(winterScore, selected)}
+            title={`${l.locality}: winter score ${winterScore}`}
+            alt={`${l.locality}: winter score ${winterScore}`}
+            zIndexOffset={selected ? 1000 : 0}
             eventHandlers={{ click: () => onSelect(l.listing_id) }}
           />
         )
