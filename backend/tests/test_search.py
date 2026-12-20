@@ -1,6 +1,7 @@
 import io
 import json
 import sys
+import urllib.error
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -302,6 +303,49 @@ def test_rules_answer_when_bedrock_and_gemini_fail(monkeypatch, reply):
     assert status == 200 and body["status"] == "READY"
     for result in body["results"]:
         assert result["tradeoff_summary"] == tradeoff.template_summary(result, "1_month")
+
+
+def _llm_says(monkeypatch, **overrides):
+    constraints = {"max_rent_inr": 30000, "min_bhk": None, "furnished_required": False,
+                   "max_hospital_km": None, "health_sensitive": True, "near_locality": None,
+                   "weights": {"aqi": 0.6, "fog": 0.3, "rain": 0.1}, **overrides}
+    monkeypatch.setattr(config, "LLM_PROVIDER", "bedrock")
+    monkeypatch.setattr(llm, "call_json", lambda *a, **k: {
+        "status": "READY", "questions": [], "constraints": constraints})
+
+
+def test_llm_cannot_skip_the_hospital_question_or_invent_must_haves(monkeypatch):
+    _llm_says(monkeypatch, min_bhk=1, furnished_required=True, max_hospital_km=3)
+    req = {**BASE, "strict": "Under ₹30k, hospital nearby"}
+
+    parsed = constraint_parser.parse(req)
+    assert parsed["status"] == "CLARIFY"
+    assert [q["id"] for q in parsed["questions"]] == ["max_hospital_km"]
+
+    constraints = constraint_parser.parse({**req, "clarification_answers": {"max_hospital_km": "2 km"}})["constraints"]
+    assert constraints["max_hospital_km"] == 2
+    assert constraints["min_bhk"] is None and constraints["furnished_required"] is False
+
+
+def test_llm_must_haves_the_user_asked_for_are_kept(monkeypatch):
+    _llm_says(monkeypatch, min_bhk=2, furnished_required=True, max_hospital_km=2)
+    parsed = constraint_parser.parse(
+        {**BASE, "strict": "Furnished, two bedrooms, under ₹30k, hospital within two kilometres"})
+    assert parsed["status"] == "READY"
+    constraints = parsed["constraints"]
+    assert (constraints["min_bhk"], constraints["furnished_required"], constraints["max_hospital_km"]) == (2, True, 2)
+
+
+def test_gemini_is_retried_once_when_overloaded(monkeypatch):
+    reply = {"finishReason": "STOP", "content": {"parts": [{"text": '{"ok": true}'}]}}
+    _, urlopen = _use_gemini(monkeypatch, reply)
+    urlopen.side_effect = [
+        urllib.error.HTTPError("https://example.test", 503, "busy", None, None),
+        io.BytesIO(json.dumps({"candidates": [reply]}).encode()),
+    ]
+    monkeypatch.setattr(llm.time, "sleep", lambda seconds: None)
+    assert llm.call_json("system", {}, {"type": "object"}) == {"ok": True}
+    assert urlopen.call_count == 2
 
 
 def test_long_term_and_buy_use_historical_scores():

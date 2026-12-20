@@ -138,6 +138,13 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
           ))}
         </div>
       )}
+
+      {typeof result?.tradeoff_summary === 'string' && result.tradeoff_summary && (
+        <div className="mt-3 rounded-xl border border-cyan-100 bg-cyan-50/60 px-3 py-2.5">
+          <div className="text-[10px] font-bold tracking-wide text-cyan-800 uppercase">Why this home</div>
+          <p className="mt-1 text-sm leading-5 text-slate-700">{result.tradeoff_summary}</p>
+        </div>
+      )}
     </button>
   )
 }

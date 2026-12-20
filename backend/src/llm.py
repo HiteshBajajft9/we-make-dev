@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import time
+import urllib.error
 import urllib.request
 
 import config
@@ -24,7 +25,7 @@ def _get_client():
         from anthropic import AnthropicBedrockMantle  # imported lazily: not needed in rules mode
 
         # With the cooldown below, the worst case per search is one 8s Bedrock call plus
-        # two 7s Gemini calls, below Lambda's 29s timeout and API Gateway's 30s limit.
+        # two Gemini calls (6s each, plus one quick retry), below Lambda's 29s timeout and API Gateway's 30s limit.
         _client = AnthropicBedrockMantle(
             aws_region=config.BEDROCK_REGION,
             timeout=float(os.environ.get("BEDROCK_TIMEOUT_SECONDS", "8")),
@@ -63,6 +64,11 @@ def _bedrock_json(system: str, user_payload: dict, schema: dict, max_tokens: int
     return json.loads(text)
 
 
+def _send(request: urllib.request.Request) -> dict:
+    with urllib.request.urlopen(request, timeout=config.GEMINI_TIMEOUT_SECONDS) as response:
+        return json.load(response)
+
+
 def _gemini_json(system: str, user_payload: dict, schema: dict, max_tokens: int) -> dict:
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
@@ -71,6 +77,7 @@ def _gemini_json(system: str, user_payload: dict, schema: dict, max_tokens: int)
             "responseMimeType": "application/json",
             "responseJsonSchema": schema,
             "maxOutputTokens": max_tokens + 1024,  # headroom: thinking tokens count too
+            "seed": 7,  # steadier answers for the same request
         },
     }
     request = urllib.request.Request(
@@ -79,8 +86,16 @@ def _gemini_json(system: str, user_payload: dict, schema: dict, max_tokens: int)
         # The key goes in a header, never the URL, so it can't end up in logs.
         headers={"Content-Type": "application/json", "x-goog-api-key": config.GEMINI_API_KEY},
     )
-    with urllib.request.urlopen(request, timeout=config.GEMINI_TIMEOUT_SECONDS) as response:
-        candidate = json.load(response)["candidates"][0]
+    started = time.monotonic()
+    try:
+        reply = _send(request)
+    except urllib.error.HTTPError as e:
+        # The free tier is sometimes briefly overloaded; retry once if it said so quickly.
+        if e.code != 503 or time.monotonic() - started > 2:
+            raise
+        time.sleep(0.5)
+        reply = _send(request)
+    candidate = reply["candidates"][0]
     if candidate.get("finishReason") != "STOP":
         raise RuntimeError(f"Gemini stopped early: {candidate.get('finishReason')}")
     return json.loads("".join(p.get("text", "") for p in candidate["content"]["parts"] if not p.get("thought")))

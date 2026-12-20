@@ -2959,9 +2959,9 @@
         "count_2km": 16
       },
       "station": {
-        "nearest_name": "Azad Nagar Bus Stop",
-        "nearest_km": 0.66,
-        "count_2km": 2
+        "nearest_name": "Manpada",
+        "nearest_km": 1.46,
+        "count_2km": 1
       },
       "park": {
         "nearest_name": "Unnamed Park",
@@ -3755,8 +3755,8 @@
         "count_2km": 7
       },
       "station": {
-        "nearest_name": "Azad Nagar Bus Stop",
-        "nearest_km": 2.2,
+        "nearest_name": "Manpada",
+        "nearest_km": 3.36,
         "count_2km": 0
       },
       "park": {
@@ -3811,9 +3811,9 @@
         "count_2km": 7
       },
       "station": {
-        "nearest_name": "Azad Nagar Bus Stop",
-        "nearest_km": 1.98,
-        "count_2km": 1
+        "nearest_name": "Manpada",
+        "nearest_km": 3.11,
+        "count_2km": 0
       },
       "park": {
         "nearest_name": "Westview Park",

@@ -81,6 +81,7 @@ def _facts(r: dict, stay_type: str) -> dict:
         "title": l["title"],
         "price": _format_price(r.get("price_inr"), stay_type),
         "pm25": pm25,
+        "air_quality": None if pm25 is None else _air_label(pm25),
         "fog_days": fog_days,
         "fog_period": fog_period,
         "hospital": hospital,

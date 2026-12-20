@@ -15,7 +15,7 @@ BEDROCK_COOLDOWN_SECONDS = 300  # after a Bedrock error, skip it for this long
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()  # empty = no Gemini fallback
 GEMINI_MODEL_ID = os.environ.get("GEMINI_MODEL_ID", "gemini-3.5-flash-lite")
-GEMINI_TIMEOUT_SECONDS = 7
+GEMINI_TIMEOUT_SECONDS = 6
 
 MAX_RESULTS = 10
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")

@@ -1,4 +1,4 @@
-"""LLM prompts and JSON schemas (structured outputs) for Bedrock calls."""
+"""LLM prompts and JSON schemas (structured outputs) for the calls in llm.py."""
 
 PARSER_SYSTEM = """You turn a flat-seeker's free text into search constraints for a winter flat finder in Indian cities.
 
@@ -9,6 +9,8 @@ Rules:
 - Rupee amounts: "20k" = 20000, "1.5 lakh" = 150000, and "1.2 crore" = 12000000.
   The max_rent_inr constraint is a monthly rent cap for rent searches and a purchase price cap for buy.
 - "asthma", "breathing", "elderly", "infant", "lung" etc. => health_sensitive = true.
+- furnished_required, min_bhk and max_hospital_km are must-haves: set them only when the user says so,
+  never from assumptions about the kind of person they are. Otherwise false / null.
 - Weights (aqi, fog, rain) must sum to 1. Default 0.5/0.3/0.2. health_sensitive => aqi >= 0.6.
   Fog-related wishes (commute, flights, fog) raise fog. Rain wishes raise rain.
 - near_locality: the place they want to be near (office, area), else null.
@@ -66,7 +68,8 @@ PARSER_SCHEMA = {
 
 TRADEOFF_SYSTEM = """For each ranked listing, write ONE plain sentence (max 25 words) telling the user why it was picked
 and the main trade-off, using the numbers given (monthly rent or sale price, PM2.5, fog days, hospital distance,
-and nearby station or park when provided). Be concrete and honest: if air is bad, say so. No marketing language."""
+and nearby station or park when provided). Be concrete and honest: if air is bad, say so.
+Describe air only with the given air_quality word. Copy numbers exactly. Never invent facts. No marketing language."""
 
 TRADEOFF_SCHEMA = {
     "type": "object",

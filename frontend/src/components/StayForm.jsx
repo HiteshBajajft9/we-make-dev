@@ -56,7 +56,7 @@ export default function StayForm({ form, onChange, onSubmit, loading }) {
             value={form[b.key]}
             placeholder={b.placeholder}
             onChange={(e) => set({ [b.key]: e.target.value })}
-            className="mt-1 w-full resize-none rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-sm leading-5 text-slate-800 placeholder:text-slate-400 hover:border-sky-300 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100 focus:outline-none lg:h-12"
+            className="mt-1 w-full resize-none rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-sm leading-5 text-slate-800 placeholder:text-slate-400 hover:border-sky-300 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100 focus:outline-none lg:h-16"
           />
         </label>
       ))}

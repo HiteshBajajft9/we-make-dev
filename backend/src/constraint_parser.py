@@ -2,7 +2,8 @@
 
 Two engines with the same output shape:
   * parse_with_rules  - regex/keyword parser, no network. Local dev + fallback.
-  * parse_with_llm    - Claude on Bedrock with structured outputs.
+  * parse_with_llm    - Bedrock or Gemini (see llm.py), then checked against the text so the
+                        same request always gets the same questions and must-haves.
 """
 from __future__ import annotations
 
@@ -156,6 +157,10 @@ def parse_with_rules(req: dict) -> dict:
         "_hospital_vague": hospital_strict and hospital_km is None,
     }
 
+    return _finish(req, constraints, _questions_for(req, constraints))
+
+
+def _questions_for(req: dict, constraints: dict) -> list[dict]:
     questions = []
     if constraints["max_rent_inr"] is None:
         questions.append(
@@ -164,7 +169,25 @@ def parse_with_rules(req: dict) -> dict:
         )
     if constraints["_hospital_vague"]:
         questions.append(QUESTIONS["max_hospital_km"])
-    return _finish(req, constraints, questions)
+    return questions
+
+
+def _drop_invented_constraints(req: dict, constraints: dict) -> None:
+    """LLMs sometimes add must-haves nobody asked for; keep only what the text mentions."""
+    strict = str(req.get("strict") or "").lower()
+    text = f"{req.get('about') or ''} {strict}".lower()
+    if "furnish" not in text:
+        constraints["furnished_required"] = False
+    if not re.search(r"bhk|\bbed|\brooms?\b", text):
+        constraints["min_bhk"] = None
+    if not re.search(r"hospital|clinic|medical", text):
+        constraints["max_hospital_km"] = None
+    has_distance = re.search(r"\bkms?\b|\dkm|kilomet|met(?:er|re)|minute|\bmins?\b|\bwalk", strict)
+    constraints["_hospital_vague"] = "hospital" in strict and (
+        not has_distance or constraints["max_hospital_km"] is None
+    )
+    if constraints["_hospital_vague"]:
+        constraints["max_hospital_km"] = None  # ask, or use the answer / smart default
 
 
 def parse_with_llm(req: dict) -> dict:
@@ -178,8 +201,8 @@ def parse_with_llm(req: dict) -> dict:
         payload["clarification_answers"] = answers
     out = llm.call_json(PARSER_SYSTEM, payload, PARSER_SCHEMA, max_tokens=600)
     constraints = out["constraints"]
-    constraints["_hospital_vague"] = False
-    return _finish(req, constraints, out.get("questions", [])[:2])
+    _drop_invented_constraints(req, constraints)
+    return _finish(req, constraints, _questions_for(req, constraints))
 
 
 def _finish(req: dict, constraints: dict, questions: list[dict]) -> dict:

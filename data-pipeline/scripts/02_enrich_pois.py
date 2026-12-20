@@ -42,6 +42,7 @@ NOT_A_HOSPITAL = re.compile(
     r"|^(metropolis|srl|thyrocare)\b(?!.*hospital)",
     re.IGNORECASE,
 )
+BUS_STOP = re.compile(r"\bbus\b", re.IGNORECASE)  # a few are mis-tagged as railway=station
 
 
 def overpass_query(bbox: tuple[float, float, float, float]) -> str:
@@ -94,7 +95,8 @@ def fetch_elements(city: str, refresh: bool) -> list[dict]:
 
 def split_categories(city: str, elements: list[dict]) -> dict[str, list[dict]]:
     pois = {c: [] for c in CATEGORIES}
-    skipped = {"unnamed hospital": 0, "lab / doctor practice": 0, "unnamed station": 0}
+    skipped = {"unnamed hospital": 0, "lab / doctor practice": 0, "unnamed station": 0,
+               "bus stop": 0}
     for el in elements:
         tags = el.get("tags", {})
         lat = el.get("lat", el.get("center", {}).get("lat"))
@@ -110,7 +112,9 @@ def split_categories(city: str, elements: list[dict]) -> dict[str, list[dict]]:
             else:
                 pois["hospital"].append({"name": name, "lat": lat, "lng": lng})
         if tags.get("railway") == "station":
-            if name:
+            if BUS_STOP.search(name or ""):
+                skipped["bus stop"] += 1
+            elif name:
                 pois["station"].append({"name": name, "lat": lat, "lng": lng})
             else:
                 skipped["unnamed station"] += 1
