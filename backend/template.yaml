@@ -8,7 +8,7 @@ Parameters:
     Default: WinterListings
   BedrockModelId:
     Type: String
-    Default: anthropic.claude-opus-5-5
+    Default: anthropic.claude-haiku-5-5
   BedrockRegion:
     Type: String
     Default: us-east-1
