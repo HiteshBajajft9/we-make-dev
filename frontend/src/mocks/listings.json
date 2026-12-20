@@ -47,11 +47,11 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 3
     }
@@ -104,11 +104,11 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -161,13 +161,13 @@
       "avg_winter_rain_mm": 35.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
-      "forecast_16d_fog_days": 3
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -218,13 +218,13 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
-      "forecast_16d_fog_days": 3
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -275,11 +275,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -332,11 +332,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -389,11 +389,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -446,11 +446,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -503,11 +503,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -560,11 +560,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -617,11 +617,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -674,11 +674,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 3
     }
@@ -731,11 +731,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 3
     }
@@ -788,11 +788,11 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -845,13 +845,13 @@
       "avg_winter_rain_mm": 37.2
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 5,
-      "forecast_16d_fog_days": 3
+      "forecast_16d_fog_days": 4
     }
   },
   {
@@ -901,11 +901,11 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 3
     }
@@ -957,11 +957,11 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 3
     }
@@ -1013,11 +1013,11 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 3
     }
@@ -1069,11 +1069,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -1125,13 +1125,13 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
-      "forecast_16d_fog_days": 3
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -1181,11 +1181,11 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -1237,13 +1237,13 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
-      "forecast_16d_fog_days": 3
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -1293,11 +1293,11 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 3
     }
@@ -1349,11 +1349,11 @@
       "avg_winter_rain_mm": 34.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -1405,11 +1405,11 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -1461,11 +1461,11 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 3
     }
@@ -1517,13 +1517,13 @@
       "avg_winter_rain_mm": 35.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 6,
-      "forecast_16d_fog_days": 3
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -1573,13 +1573,13 @@
       "avg_winter_rain_mm": 35.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 6,
-      "forecast_16d_fog_days": 3
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -1629,11 +1629,11 @@
       "avg_winter_rain_mm": 35.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 5,
       "forecast_16d_fog_days": 3
     }
@@ -1685,11 +1685,11 @@
       "avg_winter_rain_mm": 35.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 5,
       "forecast_16d_fog_days": 3
     }
@@ -1741,11 +1741,11 @@
       "avg_winter_rain_mm": 35.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 5,
       "forecast_16d_fog_days": 3
     }
@@ -1797,11 +1797,11 @@
       "avg_winter_rain_mm": 35.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 5,
       "forecast_16d_fog_days": 3
     }
@@ -1853,11 +1853,11 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -1909,11 +1909,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -1965,11 +1965,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -2021,13 +2021,13 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
-      "forecast_16d_fog_days": 4
+      "forecast_16d_fog_days": 3
     }
   },
   {
@@ -2077,11 +2077,11 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 3
     }
@@ -2133,11 +2133,11 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 3
     }
@@ -2189,11 +2189,11 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 3
     }
@@ -2245,11 +2245,11 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 3
     }
@@ -2301,11 +2301,11 @@
       "avg_winter_rain_mm": 34.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -2357,11 +2357,11 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -2413,11 +2413,11 @@
       "avg_winter_rain_mm": 34.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -2469,11 +2469,11 @@
       "avg_winter_rain_mm": 34.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -2525,11 +2525,11 @@
       "avg_winter_rain_mm": 32.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -2581,11 +2581,11 @@
       "avg_winter_rain_mm": 34.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -2637,11 +2637,11 @@
       "avg_winter_rain_mm": 34.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -2693,11 +2693,11 @@
       "avg_winter_rain_mm": 34.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 166,
-      "current_pm25": 105,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 172,
+      "current_pm25": 55,
       "past_30d_avg_pm25": 112,
-      "forecast_7d_avg_pm25": 98,
+      "forecast_7d_avg_pm25": 127,
       "past_30d_fog_days": 8,
       "forecast_16d_fog_days": 2
     }
@@ -2749,11 +2749,11 @@
       "avg_winter_rain_mm": 40.9
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 3
     }
@@ -2805,11 +2805,11 @@
       "avg_winter_rain_mm": 37.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 167,
-      "current_pm25": 102,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 182,
+      "current_pm25": 67,
       "past_30d_avg_pm25": 127,
-      "forecast_7d_avg_pm25": 112,
+      "forecast_7d_avg_pm25": 145,
       "past_30d_fog_days": 6,
       "forecast_16d_fog_days": 2
     }
@@ -2862,11 +2862,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -2919,11 +2919,11 @@
       "avg_winter_rain_mm": 8.5
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -2976,11 +2976,11 @@
       "avg_winter_rain_mm": 7.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 1,
       "forecast_16d_fog_days": 0
     }
@@ -3033,11 +3033,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3090,11 +3090,11 @@
       "avg_winter_rain_mm": 8.5
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3147,11 +3147,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3204,11 +3204,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3261,11 +3261,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3318,11 +3318,11 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 0
     }
@@ -3375,11 +3375,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3432,13 +3432,13 @@
       "avg_winter_rain_mm": 10.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 1,
-      "forecast_16d_fog_days": 1
+      "forecast_16d_fog_days": 0
     }
   },
   {
@@ -3489,11 +3489,11 @@
       "avg_winter_rain_mm": 7.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 1,
       "forecast_16d_fog_days": 0
     }
@@ -3546,11 +3546,11 @@
       "avg_winter_rain_mm": 7.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 1,
       "forecast_16d_fog_days": 0
     }
@@ -3603,11 +3603,11 @@
       "avg_winter_rain_mm": 7.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 1,
       "forecast_16d_fog_days": 0
     }
@@ -3660,11 +3660,11 @@
       "avg_winter_rain_mm": 5.0
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3716,11 +3716,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3772,11 +3772,11 @@
       "avg_winter_rain_mm": 7.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 1,
       "forecast_16d_fog_days": 0
     }
@@ -3828,11 +3828,11 @@
       "avg_winter_rain_mm": 7.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 1,
       "forecast_16d_fog_days": 0
     }
@@ -3884,11 +3884,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3940,11 +3940,11 @@
       "avg_winter_rain_mm": 8.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -3996,11 +3996,11 @@
       "avg_winter_rain_mm": 10.1
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4052,11 +4052,11 @@
       "avg_winter_rain_mm": 5.0
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4108,11 +4108,11 @@
       "avg_winter_rain_mm": 5.0
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 193,
-      "current_pm25": 55,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 163,
+      "current_pm25": 86,
       "past_30d_avg_pm25": 65,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 67,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4164,13 +4164,13 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 155,
-      "current_pm25": 83,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 58,
       "past_30d_avg_pm25": 70,
-      "forecast_7d_avg_pm25": 63,
-      "past_30d_fog_days": 9,
-      "forecast_16d_fog_days": 1
+      "forecast_7d_avg_pm25": 68,
+      "past_30d_fog_days": 8,
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -4220,11 +4220,11 @@
       "avg_winter_rain_mm": 5.0
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4276,13 +4276,13 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
-      "past_30d_fog_days": 10,
-      "forecast_16d_fog_days": 1
+      "forecast_7d_avg_pm25": 66,
+      "past_30d_fog_days": 9,
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -4332,11 +4332,11 @@
       "avg_winter_rain_mm": 5.0
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4388,11 +4388,11 @@
       "avg_winter_rain_mm": 5.0
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 193,
-      "current_pm25": 55,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 163,
+      "current_pm25": 86,
       "past_30d_avg_pm25": 65,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 67,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4444,13 +4444,13 @@
       "avg_winter_rain_mm": 10.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 1,
-      "forecast_16d_fog_days": 1
+      "forecast_16d_fog_days": 0
     }
   },
   {
@@ -4500,11 +4500,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4556,11 +4556,11 @@
       "avg_winter_rain_mm": 8.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4612,11 +4612,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4668,11 +4668,11 @@
       "avg_winter_rain_mm": 7.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4724,11 +4724,11 @@
       "avg_winter_rain_mm": 7.7
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 1,
       "forecast_16d_fog_days": 0
     }
@@ -4780,13 +4780,13 @@
       "avg_winter_rain_mm": 15.5
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 1,
-      "forecast_16d_fog_days": 1
+      "forecast_16d_fog_days": 0
     }
   },
   {
@@ -4836,11 +4836,11 @@
       "avg_winter_rain_mm": 15.5
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 0
     }
@@ -4892,11 +4892,11 @@
       "avg_winter_rain_mm": 8.5
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -4948,11 +4948,11 @@
       "avg_winter_rain_mm": 5.0
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 193,
-      "current_pm25": 55,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 163,
+      "current_pm25": 86,
       "past_30d_avg_pm25": 65,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 67,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -5004,11 +5004,11 @@
       "avg_winter_rain_mm": 5.0
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 158,
-      "current_pm25": 47,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 101,
       "past_30d_avg_pm25": 60,
-      "forecast_7d_avg_pm25": 60,
+      "forecast_7d_avg_pm25": 63,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -5060,13 +5060,13 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
-      "past_30d_fog_days": 10,
-      "forecast_16d_fog_days": 1
+      "forecast_7d_avg_pm25": 66,
+      "past_30d_fog_days": 9,
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -5116,11 +5116,11 @@
       "avg_winter_rain_mm": 5.0
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 193,
-      "current_pm25": 55,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 163,
+      "current_pm25": 86,
       "past_30d_avg_pm25": 65,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 67,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -5172,11 +5172,11 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -5228,13 +5228,13 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 155,
-      "current_pm25": 83,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 58,
       "past_30d_avg_pm25": 70,
-      "forecast_7d_avg_pm25": 63,
-      "past_30d_fog_days": 9,
-      "forecast_16d_fog_days": 1
+      "forecast_7d_avg_pm25": 68,
+      "past_30d_fog_days": 8,
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -5284,13 +5284,13 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
-      "past_30d_fog_days": 10,
-      "forecast_16d_fog_days": 1
+      "forecast_7d_avg_pm25": 66,
+      "past_30d_fog_days": 9,
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -5340,11 +5340,11 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 0
     }
@@ -5396,13 +5396,13 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 155,
-      "current_pm25": 83,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 160,
+      "current_pm25": 58,
       "past_30d_avg_pm25": 70,
-      "forecast_7d_avg_pm25": 63,
-      "past_30d_fog_days": 9,
-      "forecast_16d_fog_days": 1
+      "forecast_7d_avg_pm25": 68,
+      "past_30d_fog_days": 8,
+      "forecast_16d_fog_days": 2
     }
   },
   {
@@ -5452,11 +5452,11 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 0,
       "forecast_16d_fog_days": 0
     }
@@ -5508,11 +5508,11 @@
       "avg_winter_rain_mm": 14.4
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 4,
       "forecast_16d_fog_days": 0
     }
@@ -5564,13 +5564,13 @@
       "avg_winter_rain_mm": 10.3
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 1,
-      "forecast_16d_fog_days": 1
+      "forecast_16d_fog_days": 0
     }
   },
   {
@@ -5620,13 +5620,13 @@
       "avg_winter_rain_mm": 7.6
     },
     "winter_live": {
-      "as_of": "2026-12-18T21:30",
-      "current_aqi": 138,
-      "current_pm25": 67,
+      "as_of": "2026-12-20T14:30",
+      "current_aqi": 159,
+      "current_pm25": 62,
       "past_30d_avg_pm25": 66,
-      "forecast_7d_avg_pm25": 62,
+      "forecast_7d_avg_pm25": 66,
       "past_30d_fog_days": 1,
-      "forecast_16d_fog_days": 1
+      "forecast_16d_fog_days": 0
     }
   }
 ]
