@@ -5,12 +5,12 @@ const EXAMPLES = [
   {
     label: 'Asthmatic intern, Gurgaon',
     value: { stay_type: '1_month', city: 'Gurgaon', about: 'Winter intern near DLF Phase 3, asthmatic',
-      strict: 'Under ₹20k, hospital nearby', flexible: 'Less fog, quieter area' },
+      strict: 'Under ₹30k, hospital nearby', flexible: 'Less fog, quieter area' },
   },
   {
     label: 'Family moving to Mumbai',
     value: { stay_type: 'long_term', city: 'Mumbai', about: 'Family with a toddler, working near Andheri',
-      strict: '2BHK, under ₹35k, hospital within 2 km', flexible: 'Less rain' },
+      strict: '2BHK, under ₹65k, hospital within 2 km', flexible: 'Less rain' },
   },
   {
     label: 'Buy in Gurgaon',
@@ -21,7 +21,7 @@ const EXAMPLES = [
 
 const BOXES = [
   { key: 'about', label: 'About your stay', placeholder: 'e.g. Winter intern near Cyber City, asthmatic' },
-  { key: 'strict', label: 'Strict (must-haves)', placeholder: 'e.g. Under ₹20k, hospital nearby' },
+  { key: 'strict', label: 'Strict (must-haves)', placeholder: 'e.g. Under ₹30k, hospital nearby' },
   { key: 'flexible', label: 'Flexible (nice-to-haves)', placeholder: 'e.g. Less fog, quieter area' },
 ]
 

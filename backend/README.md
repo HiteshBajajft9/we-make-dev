@@ -7,7 +7,7 @@ src/
   handler.py            Lambda entry: GET /health, POST /search, CORS
   constraint_parser.py  free text -> constraints; CLARIFY (max 1 round) vs READY
   prompts.py            Bedrock prompts + JSON schemas (structured outputs)
-  llm.py                Claude on Amazon Bedrock (Anthropic SDK, AnthropicBedrockMantle)
+  llm.py                Claude on Amazon Bedrock (Anthropic SDK), Gemini API as fallback
   scoring.py            strict filters + winter/match scores
   tradeoff.py           1-line trade-off summary per result
   repository.py         DynamoDB WinterListings query (or local fixture)
@@ -34,7 +34,8 @@ Switches (env vars, see `.env.example` and `src/config.py`):
 | Var | Default | Meaning |
 |---|---|---|
 | `LISTINGS_SOURCE` | `local` | `dynamodb` reads the real `WinterListings` table |
-| `LLM_PROVIDER` | `rules` | `bedrock` uses Claude; any Bedrock error falls back to `rules` so the demo never breaks |
+| `LLM_PROVIDER` | `rules` | `bedrock` uses Claude; on any error it tries Gemini (if `GEMINI_API_KEY` is set), then `rules`, so the demo never breaks |
+| `GEMINI_API_KEY` | empty | Free-tier key for the fallback. Pass it as the `GeminiApiKey` deploy parameter; never commit it |
 | `BEDROCK_MODEL_ID` | `anthropic.claude-opus-5-5` | Model must be enabled in the Bedrock console for `BEDROCK_REGION` |
 
 With real AWS locally: `LISTINGS_SOURCE=dynamodb LLM_PROVIDER=bedrock python src/local_server.py`.

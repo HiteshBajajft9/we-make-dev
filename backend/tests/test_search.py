@@ -1,3 +1,4 @@
+import io
 import json
 import sys
 from types import SimpleNamespace
@@ -16,6 +17,13 @@ from repository import get_listings
 BASE = {"stay_type": "1_month", "city": "Gurgaon",
         "about": "Winter intern near Cyber City, asthmatic",
         "strict": "Under ₹100k, hospital nearby", "flexible": "Less fog, quieter area"}
+
+
+@pytest.fixture(autouse=True)
+def isolate_llm(monkeypatch):
+    """No test may inherit a real Gemini key or another test's Bedrock cooldown."""
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(llm, "_bedrock_retry_at", 0.0)
 
 
 def post(body):
@@ -245,6 +253,53 @@ def test_bedrock_timeout_during_summaries_uses_templates(monkeypatch):
     assert len(client.messages.create.call_args_list) == 2
     assert client.messages.create.call_args_list[0].kwargs["max_tokens"] == 600
     assert client.messages.create.call_args_list[1].kwargs["max_tokens"] == 800
+    for result in body["results"]:
+        assert result["tradeoff_summary"] == tradeoff.template_summary(result, "1_month")
+
+
+def _use_gemini(monkeypatch, reply):
+    """Bedrock always fails; Gemini answers with `reply` (a candidate dict or an exception)."""
+    client = Mock()
+    client.messages.create.side_effect = RuntimeError("model does not exist")
+    urlopen = Mock()
+    if isinstance(reply, Exception):
+        urlopen.side_effect = reply
+    else:
+        urlopen.side_effect = lambda *a, **k: io.BytesIO(json.dumps({"candidates": [reply]}).encode())
+    monkeypatch.setattr(config, "LLM_PROVIDER", "bedrock")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(llm, "_get_client", lambda: client)
+    monkeypatch.setattr(llm.urllib.request, "urlopen", urlopen)
+    return client, urlopen
+
+
+def test_gemini_answers_when_bedrock_fails(monkeypatch):
+    listing_id = get_listings("Gurgaon")[0]["listing_id"]
+    reply = {"finishReason": "STOP", "content": {"parts": [
+        {"text": "thinking...", "thought": True},
+        {"text": json.dumps({"summaries": [{"listing_id": listing_id, "summary": "From Gemini"}]})},
+    ]}}
+    client, urlopen = _use_gemini(monkeypatch, reply)
+
+    for _ in range(2):
+        out = llm.call_json("system", {"q": 1}, {"type": "object"})
+        assert out["summaries"][0]["summary"] == "From Gemini"
+
+    # The failed Bedrock call starts a cooldown, so the second call goes straight to Gemini.
+    assert client.messages.create.call_count == 1
+    request = urlopen.call_args.args[0]
+    assert request.get_header("X-goog-api-key") == "test-key"
+    assert "test-key" not in request.full_url
+
+
+@pytest.mark.parametrize("reply", [
+    TimeoutError("timed out"),
+    {"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": "{"}]}},
+])
+def test_rules_answer_when_bedrock_and_gemini_fail(monkeypatch, reply):
+    _use_gemini(monkeypatch, reply)
+    status, body = post({**BASE, "clarification_answers": {"max_hospital_km": "3 km"}})
+    assert status == 200 and body["status"] == "READY"
     for result in body["results"]:
         assert result["tradeoff_summary"] == tradeoff.template_summary(result, "1_month")
 

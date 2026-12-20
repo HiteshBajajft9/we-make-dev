@@ -12,6 +12,9 @@ export function formatPrice(priceInr, stayType) {
   return `${formatINR(priceInr)}/mo`
 }
 
+// bhk 0 means studio / 1 RK (AGENTS.md section 3B).
+export const formatBhk = (bhk) => (Number(bhk) === 0 ? 'Studio' : `${bhk} BHK`)
+
 export function formatWinterBasis(basis) {
   if (basis === 'live_forecast') return 'Live forecast + last 30 days'
   if (basis === 'historical_3yr') return '3-year winter history'

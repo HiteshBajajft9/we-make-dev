@@ -120,6 +120,6 @@ def add_summaries(results: list[dict], constraints: dict, stay_type: str) -> Non
                 r["tradeoff_summary"] = by_id.get(r["listing"]["listing_id"]) or template_summary(r, stay_type)
             return
         except Exception:
-            log.exception("Bedrock trade-off failed; using templates")
+            log.exception("LLM trade-off failed; using templates")
     for r in results:
         r["tradeoff_summary"] = template_summary(r, stay_type)

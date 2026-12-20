@@ -46,7 +46,7 @@ def winter_score(listing: dict, stay_type: str, weights: dict | None = None) -> 
     else:
         pm25 = hist.get("avg_pm25")
         fog_days = hist.get("fog_days_per_winter")
-        fog = _component(fog_days, lambda value: 100 * (1 - value / 40))
+        fog = _component(fog_days, lambda value: 100 * (1 - value / 60))
         basis = "historical_3yr"
     aqi = _component(pm25, lambda value: 100 * (1 - (value - 15) / 235))
     rain = _component(hist.get("avg_winter_rain_mm"), lambda value: 100 * (1 - value / 100))

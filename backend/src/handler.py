@@ -16,6 +16,11 @@ STAY_TYPES = {"1_month", "long_term", "buy"}
 CITIES = {"Gurgaon", "Mumbai"}
 LEGACY_MODE_ALIASES = {"short_term": "1_month"}
 
+if config.LLM_PROVIDER == "bedrock":
+    import llm
+
+    llm.warm_up()
+
 
 def _response(status: int, body: dict | None) -> dict:
     return {

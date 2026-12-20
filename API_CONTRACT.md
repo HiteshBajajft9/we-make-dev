@@ -125,7 +125,7 @@ Component scores, each clamped to 0–100:
 
 * **1-month PM2.5** = mean of non-null `winter_live.forecast_7d_avg_pm25` and `winter_live.past_30d_avg_pm25`.
 * **aqi** = `100 × (1 − (pm25 − 15) / 235)`, using the 1-month mean PM2.5 or `winter_historical.avg_pm25` for `"long_term"` and `"buy"`.
-* **fog** = `100 × (1 − fog_days / 10)` for `"1_month"` using `winter_live.forecast_16d_fog_days`; `100 × (1 − fog_days / 40)` for `"long_term"` and `"buy"` using `winter_historical.fog_days_per_winter`.
+* **fog** = `100 × (1 − fog_days / 10)` for `"1_month"` using `winter_live.forecast_16d_fog_days`; `100 × (1 − fog_days / 60)` for `"long_term"` and `"buy"` using `winter_historical.fog_days_per_winter`.
 * **rain** = `100 × (1 − avg_winter_rain_mm / 100)` using `winter_historical.avg_winter_rain_mm`.
 * **total** = weighted sum with `constraints.weights`
 * **match_score** = `0.6 × total + 0.2 × budget_fit + 0.2 × hospital_proximity`

@@ -1,4 +1,4 @@
-import { formatPrice, formatWinterBasis, getPoiEntries, scoreTone } from '../lib/format'
+import { formatBhk, formatPrice, formatWinterBasis, getPoiEntries, scoreTone } from '../lib/format'
 
 function PoiIcon({ type }) {
   return (
@@ -97,7 +97,7 @@ export default function ListingCard({ result, rank, selected, onSelect, mode }) 
       </div>
 
       <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-medium text-slate-600">
-        {l.bhk != null && <span className="rounded-full bg-slate-100 px-2.5 py-1">{l.bhk} BHK</span>}
+        {l.bhk != null && <span className="rounded-full bg-slate-100 px-2.5 py-1">{formatBhk(l.bhk)}</span>}
         {typeof l.furnishing === 'string' && l.furnishing && !l.is_furnished && <span className="rounded-full bg-slate-100 px-2.5 py-1">{l.furnishing.replaceAll('_', ' ')}</span>}
         {l.is_furnished && <span className="rounded-full bg-cyan-50 px-2.5 py-1 text-cyan-800">Furnished</span>}
       </div>

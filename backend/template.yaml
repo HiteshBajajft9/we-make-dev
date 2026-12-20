@@ -6,6 +6,14 @@ Parameters:
   TableName:
     Type: String
     Default: WinterListings
+  LlmProvider:
+    Type: String
+    Default: bedrock   # bedrock -> Gemini (if GeminiApiKey is set) -> rules
+    AllowedValues: [bedrock, rules]
+  GeminiApiKey:
+    Type: String
+    Default: ""   # pass at deploy time; never commit it
+    NoEcho: true
   BedrockModelId:
     Type: String
     Default: anthropic.claude-haiku-5-5
@@ -20,7 +28,7 @@ Globals:
   Function:
     Runtime: python3.13
     Timeout: 29
-    MemorySize: 512
+    MemorySize: 1769   # one full vCPU: loading the Bedrock SDK took ~19s at 512 MB
 
 Resources:
   SearchFunction:
@@ -31,7 +39,8 @@ Resources:
       Environment:
         Variables:
           LISTINGS_SOURCE: dynamodb
-          LLM_PROVIDER: bedrock
+          LLM_PROVIDER: !Ref LlmProvider
+          GEMINI_API_KEY: !Ref GeminiApiKey
           TABLE_NAME: !Ref TableName
           BEDROCK_MODEL_ID: !Ref BedrockModelId
           BEDROCK_REGION: !Ref BedrockRegion
@@ -60,6 +69,10 @@ Resources:
             Path: /health
             Method: GET
             ApiId: !Ref Api
+        KeepWarm:   # avoids a cold start on the first search; the handler just returns 404
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
 
   Api:
     Type: AWS::Serverless::HttpApi

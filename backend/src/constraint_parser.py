@@ -201,5 +201,5 @@ def parse(req: dict) -> dict:
         try:
             return parse_with_llm(req)
         except Exception:  # never let the demo die on an LLM hiccup
-            log.exception("Bedrock parse failed; falling back to rules")
+            log.exception("LLM parse failed; falling back to rules")
     return parse_with_rules(req)

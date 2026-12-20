@@ -52,12 +52,20 @@ export default function App() {
   const [searchedMode, setSearchedMode] = useState(form.stay_type)
   const [selectedId, setSelectedId] = useState(null)
   const clarificationRef = useRef(null)
+  const resultsRef = useRef(null)
 
   useEffect(() => {
     if (response?.status !== 'CLARIFY') return
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
     clarificationRef.current?.scrollIntoView({ behavior, block: 'center' })
   }, [response?.status])
+
+  // Below lg the results sit under the form, so bring them into view after every search.
+  useEffect(() => {
+    if (response?.status !== 'READY' || window.matchMedia('(min-width: 1024px)').matches) return
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    resultsRef.current?.scrollIntoView({ behavior, block: 'start' })
+  }, [response])
 
   async function run(extra = {}, isClarificationContinuation = false) {
     if (!isClarificationContinuation) setClarificationAnswers({})
@@ -162,7 +170,7 @@ export default function App() {
         </section>
 
         <main className="grid min-w-0 content-start gap-4 lg:h-[calc(100vh-22rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-5">
-          <section className="order-1 min-h-0 min-w-0 max-h-none overflow-visible rounded-2xl pr-1 lg:order-1 lg:h-full lg:max-h-none lg:overflow-y-auto">
+          <section ref={resultsRef} className="order-1 scroll-mt-4 min-h-0 min-w-0 max-h-none overflow-visible rounded-2xl pr-1 lg:order-1 lg:h-full lg:max-h-none lg:overflow-y-auto">
             {response?.status === 'READY' ? (
               <ResultsList
                 results={results}

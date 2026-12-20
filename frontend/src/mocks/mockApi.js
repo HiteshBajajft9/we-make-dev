@@ -82,7 +82,7 @@ function winterScore(l, stayType, w) {
     pm25 = pmValues.length ? pmValues.reduce((sum, value) => sum + value, 0) / pmValues.length : null
   }
   const fogValue = short ? live.forecast_16d_fog_days : h.fog_days_per_winter
-  const fog = componentScore(fogValue, (value) => 100 * (1 - value / (short ? 10 : 40)))
+  const fog = componentScore(fogValue, (value) => 100 * (1 - value / (short ? 10 : 60)))
   const aqi = componentScore(pm25, (value) => 100 * (1 - (value - 15) / 235))
   const rain = componentScore(h.avg_winter_rain_mm, (value) => 100 * (1 - value / 100))
   const weights = w || { aqi: 0.5, fog: 0.3, rain: 0.2 }

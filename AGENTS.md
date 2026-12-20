@@ -10,6 +10,7 @@ Read this entire file before generating or modifying code. This is a 4-day hacka
   * **Weather & AQI:** Open-Meteo (Air Quality API, Forecast API, Historical Forecast API, Historical Weather API) — no API key required.
   * **Hospitals / POIs:** OpenStreetMap Overpass API — no API key required.
   * **Maps:** Leaflet + OpenStreetMap tiles.
+  * **LLM fallback:** Gemini API free tier, used only when Amazon Bedrock fails. Bedrock stays the primary LLM.
 * **Mandatory AWS Stack:** DynamoDB, Lambda, API Gateway, Amazon Bedrock (or AWS Strands Agents), S3 (if needed), Amplify.
 * **Never Call Overpass Live Per User Request:** Overpass is rate-limited. All hospital distances and historical Open-Meteo winter scores MUST be pre-computed in `/data-pipeline` and stored in DynamoDB.
 
